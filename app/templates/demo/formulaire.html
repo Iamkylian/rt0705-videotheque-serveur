@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Formulaire Jinja — Démo TP{% endblock %}
+
+{% block content %}
+  <section class="panel">
+    <p class="eyebrow">Exercice TP 2 / 3</p>
+    <h1>Formulaire HTML traité en Python/Jinja</h1>
+    <p>
+      Le navigateur envoie un <code>POST</code> au frontend. Flask lit les champs
+      en Python, valide, puis renvoie une page Jinja de résultat.
+    </p>
+
+    {% if erreurs %}
+      <ul class="errors">
+        {% for erreur in erreurs %}
+          <li>{{ erreur }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+
+    <form method="post" action="{{ url_for('demo.formulaire') }}" class="demo-form">
+      <label>
+        Titre du film
+        <input type="text" name="titre" value="{{ titre }}" required />
+      </label>
+      <label>
+        Année
+        <input type="number" name="annee" value="{{ annee }}" required />
+      </label>
+      <button type="submit">Envoyer</button>
+    </form>
+
+    <p><a href="{{ url_for('index') }}">← Retour à l’accueil</a></p>
+  </section>
+{% endblock %}

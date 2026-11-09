@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}Résultat formulaire — Démo TP{% endblock %}
+
+{% block content %}
+  <section class="panel">
+    <p class="eyebrow">Exercice TP 2 / 3 — résultat</p>
+    <h1>Données reçues et traitées</h1>
+    <p>Flask a lu le formulaire HTML et injecte les valeurs dans ce template.</p>
+    <dl class="status-list">
+      <div>
+        <dt>Titre</dt>
+        <dd>{{ titre }}</dd>
+      </div>
+      <div>
+        <dt>Année</dt>
+        <dd>{{ annee }}</dd>
+      </div>
+    </dl>
+    <p>
+      <a href="{{ url_for('demo.formulaire') }}">Nouveau formulaire</a>
+      ·
+      <a href="{{ url_for('index') }}">Accueil</a>
+    </p>
+  </section>
+{% endblock %}

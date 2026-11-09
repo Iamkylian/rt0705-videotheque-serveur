@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}Page HTML simple — Démo TP{% endblock %}
+
+{% block content %}
+  <section class="panel">
+    <p class="eyebrow">Exercice TP 1 / 3</p>
+    <h1>Page HTML simple</h1>
+    <p>
+      Cette page est générée par le serveur Flask via un template Jinja2.
+      Elle sert de premier contrôle demandé par le sujet avant le site complet.
+    </p>
+    <ul>
+      <li>Conteneur Docker Python/Flask</li>
+      <li>Template Jinja2 monté via volume hôte ↔ conteneur</li>
+      <li>Accès depuis le navigateur du PC client</li>
+    </ul>
+    <p><a href="{{ url_for('index') }}">← Retour à l’accueil</a></p>
+  </section>
+{% endblock %}

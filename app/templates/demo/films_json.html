@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Lecture JSON — Démo TP{% endblock %}
+
+{% block content %}
+  <section class="panel">
+    <p class="eyebrow">Exercice TP 3 / 3</p>
+    <h1>Template Jinja lisant des données JSON</h1>
+    <p>
+      Les films ci-dessous viennent du fichier local
+      <code>app/data/{{ source }}</code>, chargés en Python puis affichés par Jinja.
+      Ce n’est pas encore l’API REST : c’est l’exercice préparatoire du sujet.
+    </p>
+
+    <table class="demo-table">
+      <thead>
+        <tr>
+          <th>Titre</th>
+          <th>Réalisateur</th>
+          <th>Année</th>
+          <th>Genres</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for film in films %}
+          <tr>
+            <td>{{ film.titre }}</td>
+            <td>{{ film.realisateur }}</td>
+            <td>{{ film.annee }}</td>
+            <td>{{ film.genres | join(", ") }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <p><a href="{{ url_for('index') }}">← Retour à l’accueil</a></p>
+  </section>
+{% endblock %}

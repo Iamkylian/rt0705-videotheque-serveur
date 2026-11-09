@@ -1,0 +1,20 @@
+[
+  {
+    "titre": "Inception",
+    "realisateur": "Christopher Nolan",
+    "annee": 2010,
+    "genres": ["Science-fiction", "Thriller"]
+  },
+  {
+    "titre": "Le Voyage de Chihiro",
+    "realisateur": "Hayao Miyazaki",
+    "annee": 2001,
+    "genres": ["Animation", "Fantastique"]
+  },
+  {
+    "titre": "Interstellar",
+    "realisateur": "Christopher Nolan",
+    "annee": 2014,
+    "genres": ["Science-fiction", "Drame"]
+  }
+]

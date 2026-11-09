@@ -6,9 +6,18 @@
   <section class="panel">
     <h1>Bootstrap frontend</h1>
     <p>
-      Page HTML Jinja minimale. Le catalogue, la connexion et l’administration
-      arriveront ensuite, branchés sur l’API REST.
+      Serveur de présentation Flask/Jinja2. Le catalogue complet arrivera après
+      l’auth et le CRUD côté API. En attendant, les exercices préparatoires du
+      sujet sont disponibles ci-dessous.
     </p>
+
+    <h2>Exercices TP</h2>
+    <ul class="demo-links">
+      <li><a href="{{ url_for('demo.page_simple') }}">1. Page HTML simple</a></li>
+      <li><a href="{{ url_for('demo.formulaire') }}">2. Formulaire HTML traité en Python/Jinja</a></li>
+      <li><a href="{{ url_for('demo.films_json') }}">3. Template Jinja lisant des données JSON</a></li>
+    </ul>
+
     <dl class="status-list">
       <div>
         <dt>API_BASE_URL</dt>

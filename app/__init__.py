@@ -5,12 +5,14 @@ from __future__ import annotations
 from flask import Flask, jsonify, render_template
 
 from app.config import Config
+from app.routes.demo import demo_bp
 from app.services.api_client import ApiError, get_json
 
 
 def create_app(config: type[Config] | None = None) -> Flask:
     app = Flask(__name__)
     app.config.from_object(config or Config)
+    app.register_blueprint(demo_bp)
 
     @app.get("/health")
     def health():

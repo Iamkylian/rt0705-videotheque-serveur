@@ -8,8 +8,13 @@
   </head>
   <body>
     <header class="site-header">
-      <p class="brand">RT0705 — Vidéothèque</p>
+      <p class="brand"><a href="{{ url_for('index') }}">RT0705 — Vidéothèque</a></p>
       <p class="tagline">Serveur de présentation Flask/Jinja2</p>
+      <nav class="site-nav" aria-label="Exercices TP">
+        <a href="{{ url_for('demo.page_simple') }}">Page simple</a>
+        <a href="{{ url_for('demo.formulaire') }}">Formulaire</a>
+        <a href="{{ url_for('demo.films_json') }}">JSON</a>
+      </nav>
     </header>
     <main class="site-main">
       {% block content %}{% endblock %}
