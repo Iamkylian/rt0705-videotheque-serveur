@@ -1,0 +1,31 @@
+services:
+  web:
+    build: .
+    container_name: rt0705-web
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "8080:8080"
+    volumes:
+      # TP requirement: Flask code shared with the host for live edits.
+      - ./app:/app/app
+    networks:
+      - frontend
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health')",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+networks:
+  frontend:
+    name: rt0705-frontend-net
+    driver: bridge

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Accueil — Vidéothèque RT0705{% endblock %}
+
+{% block content %}
+  <section class="panel">
+    <h1>Bootstrap frontend</h1>
+    <p>
+      Page HTML Jinja minimale. Le catalogue, la connexion et l’administration
+      arriveront ensuite, branchés sur l’API REST.
+    </p>
+    <dl class="status-list">
+      <div>
+        <dt>API_BASE_URL</dt>
+        <dd><code>{{ api_base_url }}</code></dd>
+      </div>
+      <div>
+        <dt>État API</dt>
+        <dd class="status status-{{ api_status }}">{{ api_status }}</dd>
+      </div>
+      <div>
+        <dt>Réponse <code>/health</code></dt>
+        <dd><pre>{{ api_detail }}</pre></dd>
+      </div>
+    </dl>
+  </section>
+{% endblock %}

@@ -1,0 +1,101 @@
+:root {
+  --bg: #f3efe6;
+  --ink: #1f2a24;
+  --muted: #5b675f;
+  --panel: #fffdf8;
+  --line: #d7d0c3;
+  --ok: #1f6b3a;
+  --down: #8a1f1f;
+  --degraded: #8a5a10;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at top left, #e7f0e4 0, transparent 40%),
+    linear-gradient(180deg, #efe8da, var(--bg));
+  min-height: 100vh;
+}
+
+.site-header,
+.site-main {
+  width: min(720px, calc(100% - 2rem));
+  margin-inline: auto;
+}
+
+.site-header {
+  padding: 2.5rem 0 1rem;
+}
+
+.brand {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.tagline {
+  margin: 0.35rem 0 0;
+  color: var(--muted);
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding: 1.5rem;
+}
+
+.panel h1 {
+  margin-top: 0;
+}
+
+.status-list {
+  margin: 1.25rem 0 0;
+}
+
+.status-list > div {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--line);
+}
+
+dt {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+dd {
+  margin: 0;
+}
+
+pre {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.9rem;
+}
+
+.status-up {
+  color: var(--ok);
+  font-weight: 600;
+}
+
+.status-down,
+.status-degraded {
+  color: var(--down);
+  font-weight: 600;
+}
+
+.status-degraded {
+  color: var(--degraded);
+}
