@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Nouveau compte — Vidéothèque RT0705{% endblock %}
+
+{% block content %}
+  <section class="panel">
+    <p class="eyebrow"><a href="{{ url_for('admin_users.liste') }}">← Comptes</a></p>
+    <h1>Nouveau compte utilisateur</h1>
+    <p>Le rôle créé est toujours <code>user</code> (pas d’élévation via l’UI).</p>
+
+    {% if erreurs %}
+      <ul class="errors">
+        {% for erreur in erreurs %}
+          <li>{{ erreur }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+
+    <form method="post" class="demo-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+      <label>
+        Email
+        <input type="email" name="email" value="{{ valeurs.email }}" required maxlength="254" />
+      </label>
+      <label>
+        Nom affiché
+        <input type="text" name="nom_affiche" value="{{ valeurs.nom_affiche }}" required maxlength="80" />
+      </label>
+      <label>
+        Mot de passe (≥ 12 caractères)
+        <input type="password" name="mot_de_passe" required minlength="12" autocomplete="new-password" />
+      </label>
+      <button type="submit">Créer le compte</button>
+    </form>
+  </section>
+{% endblock %}

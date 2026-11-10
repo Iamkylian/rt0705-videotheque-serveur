@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Utilisateurs — Vidéothèque RT0705{% endblock %}
+
+{% block content %}
+  <section class="panel">
+    <h1>Comptes utilisateurs</h1>
+    <p>
+      Création de comptes <code>user</code> uniquement. Les administrateurs
+      ne peuvent pas être désactivés via cette interface.
+    </p>
+    <p><a href="{{ url_for('admin_users.nouveau') }}">+ Nouveau compte</a></p>
+
+    {% if erreurs %}
+      <ul class="errors">
+        {% for erreur in erreurs %}
+          <li>{{ erreur }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+
+    {% if utilisateurs %}
+      <table class="demo-table">
+        <thead>
+          <tr>
+            <th>Email</th>
+            <th>Nom</th>
+            <th>Rôle</th>
+            <th>Actif</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for user in utilisateurs %}
+            <tr>
+              <td>{{ user.email }}</td>
+              <td>{{ user.nom_affiche }}</td>
+              <td>{{ user.role }}</td>
+              <td>{% if user.actif %}oui{% else %}non{% endif %}</td>
+              <td>
+                <form
+                  method="post"
+                  action="{{ url_for('admin_users.modifier', user_id=user.id) }}"
+                  class="demo-form compact-form"
+                >
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+                  <label>
+                    Nom affiché
+                    <input type="text" name="nom_affiche" value="{{ user.nom_affiche }}" maxlength="80" required />
+                  </label>
+                  {% if user.role != 'admin' %}
+                    <label>
+                      Statut
+                      <select name="actif">
+                        <option value="true" {% if user.actif %}selected{% endif %}>Actif</option>
+                        <option value="false" {% if not user.actif %}selected{% endif %}>Désactivé</option>
+                      </select>
+                    </label>
+                  {% endif %}
+                  <button type="submit">Enregistrer</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p>Aucun compte.</p>
+    {% endif %}
+  </section>
+{% endblock %}

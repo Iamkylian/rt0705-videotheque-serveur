@@ -11,6 +11,7 @@ from app.auth_helpers import get_current_user, is_authenticated
 from app.config import Config
 from app.csrf import ensure_csrf_token
 from app.routes.admin_films import admin_films_bp
+from app.routes.admin_users import admin_users_bp
 from app.routes.auth import auth_bp
 from app.routes.demo import demo_bp
 from app.routes.films import films_bp
@@ -27,6 +28,7 @@ def create_app(config: type[Config] | None = None) -> Flask:
     app.register_blueprint(auth_bp)
     app.register_blueprint(films_bp)
     app.register_blueprint(admin_films_bp)
+    app.register_blueprint(admin_users_bp)
     app.register_blueprint(demo_bp)
 
     @app.context_processor

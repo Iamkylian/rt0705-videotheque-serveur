@@ -15,6 +15,7 @@
           <a href="{{ url_for('films.liste') }}">Films</a>
           {% if current_user.role == 'admin' %}
             <a href="{{ url_for('admin_films.nouveau') }}">Nouveau film</a>
+            <a href="{{ url_for('admin_users.liste') }}">Utilisateurs</a>
           {% endif %}
           <span class="nav-user">{{ current_user.nom_affiche }} ({{ current_user.role }})</span>
           <form method="post" action="{{ url_for('auth.deconnexion') }}" class="nav-logout">
