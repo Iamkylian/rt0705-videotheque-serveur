@@ -5,7 +5,7 @@ from __future__ import annotations
 from functools import wraps
 from typing import Any, Callable, TypeVar
 
-from flask import redirect, session, url_for
+from flask import redirect, render_template, session, url_for
 
 F = TypeVar("F", bound=Callable[..., Any])
 
@@ -54,7 +54,7 @@ def admin_required(view: F) -> F:
             return redirect(url_for("auth.connexion"))
         user = get_current_user() or {}
         if user.get("role") != "admin":
-            return ("Accès refusé", 403)
+            return render_template("errors/403.html"), 403
         return view(*args, **kwargs)
 
     return wrapped  # type: ignore[return-value]

@@ -6,6 +6,17 @@
   <section class="panel">
     <p class="eyebrow"><a href="{{ url_for('films.liste') }}">← Catalogue</a></p>
     <h1>{{ film.titre }}</h1>
+
+    {% if current_user and current_user.role == 'admin' %}
+      <p class="admin-actions">
+        <a href="{{ url_for('admin_films.modifier', film_id=film.id) }}">Modifier</a>
+        <form method="post" action="{{ url_for('admin_films.supprimer', film_id=film.id) }}" class="inline-form" onsubmit="return confirm('Supprimer ce film et ses suivis ?');">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+          <button type="submit" class="danger">Supprimer</button>
+        </form>
+      </p>
+    {% endif %}
+
     <dl class="status-list">
       <div>
         <dt>Année</dt>
@@ -30,6 +41,14 @@
     </dl>
 
     <h2>Supports</h2>
+    {% if admin_erreurs %}
+      <ul class="errors">
+        {% for erreur in admin_erreurs %}
+          <li>{{ erreur }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+
     {% if film.supports %}
       <table class="demo-table">
         <thead>
@@ -37,6 +56,9 @@
             <th>Type</th>
             <th>Format</th>
             <th>Emplacement</th>
+            {% if current_user and current_user.role == 'admin' %}
+              <th>Actions</th>
+            {% endif %}
           </tr>
         </thead>
         <tbody>
@@ -45,12 +67,85 @@
               <td>{{ support.type }}</td>
               <td>{{ support.format }}</td>
               <td>{{ support.emplacement }}</td>
+              {% if current_user and current_user.role == 'admin' %}
+                <td>
+                  <details>
+                    <summary>Modifier</summary>
+                    <form
+                      method="post"
+                      action="{{ url_for('admin_films.modifier_support', film_id=film.id, support_id=support.id) }}"
+                      class="demo-form compact-form"
+                    >
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+                      <label>
+                        Type
+                        <select name="type">
+                          <option value="physique" {% if support.type == 'physique' %}selected{% endif %}>physique</option>
+                          <option value="numerique" {% if support.type == 'numerique' %}selected{% endif %}>numerique</option>
+                        </select>
+                      </label>
+                      <label>
+                        Format
+                        <input type="text" name="format" value="{{ support.format }}" required />
+                      </label>
+                      <label>
+                        Emplacement
+                        <input type="text" name="emplacement" value="{{ support.emplacement }}" required maxlength="255" />
+                      </label>
+                      <button type="submit">Enregistrer</button>
+                    </form>
+                  </details>
+                  <form
+                    method="post"
+                    action="{{ url_for('admin_films.supprimer_support', film_id=film.id, support_id=support.id) }}"
+                    class="inline-form"
+                    onsubmit="return confirm('Supprimer ce support ?');"
+                  >
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+                    <button type="submit" class="danger">Supprimer</button>
+                  </form>
+                </td>
+              {% endif %}
             </tr>
           {% endfor %}
         </tbody>
       </table>
     {% else %}
       <p>Aucun support.</p>
+    {% endif %}
+
+    {% if current_user and current_user.role == 'admin' %}
+      <h3>Ajouter un support</h3>
+      <form
+        method="post"
+        action="{{ url_for('admin_films.ajouter_support', film_id=film.id) }}"
+        class="demo-form"
+      >
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <label>
+          Type
+          <select name="type">
+            <option value="physique">physique</option>
+            <option value="numerique">numerique</option>
+          </select>
+        </label>
+        <label>
+          Format
+          <select name="format">
+            {% for fmt in physic_formats or ['DVD', 'Blu-ray', 'Blu-ray 4K', 'VHS', 'Autre'] %}
+              <option value="{{ fmt }}">{{ fmt }} (physique)</option>
+            {% endfor %}
+            {% for fmt in numeric_formats or ['MP4', 'MKV', 'AVI', 'Autre'] %}
+              <option value="{{ fmt }}">{{ fmt }} (numerique)</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>
+          Emplacement
+          <input type="text" name="emplacement" required maxlength="255" />
+        </label>
+        <button type="submit">Ajouter</button>
+      </form>
     {% endif %}
 
     <h2>Mon suivi</h2>

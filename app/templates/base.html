@@ -13,6 +13,9 @@
       <nav class="site-nav" aria-label="Navigation principale">
         {% if is_authenticated %}
           <a href="{{ url_for('films.liste') }}">Films</a>
+          {% if current_user.role == 'admin' %}
+            <a href="{{ url_for('admin_films.nouveau') }}">Nouveau film</a>
+          {% endif %}
           <span class="nav-user">{{ current_user.nom_affiche }} ({{ current_user.role }})</span>
           <form method="post" action="{{ url_for('auth.deconnexion') }}" class="nav-logout">
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />

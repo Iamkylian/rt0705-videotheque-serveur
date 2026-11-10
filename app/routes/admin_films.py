@@ -1,0 +1,238 @@
+"""Admin routes for films and supports."""
+
+from __future__ import annotations
+
+from flask import Blueprint, redirect, render_template, request, url_for
+
+from app.api_errors import handle_api_error
+from app.auth_helpers import admin_required
+from app.csrf import ensure_csrf_token, validate_csrf_token
+from app.forms_films import (
+    NUMERIC_FORMATS,
+    PHYSIC_FORMATS,
+    film_fields_from_form,
+    film_form_values,
+    support_from_form,
+)
+from app.services.api_client import ApiError, delete_json, get_json, patch_json, post_json
+
+admin_films_bp = Blueprint("admin_films", __name__)
+
+
+def _csrf_or_400():
+    if not validate_csrf_token(request.form.get("csrf_token")):
+        return render_template(
+            "errors/generic.html",
+            message="Jeton CSRF invalide. Rechargez la page.",
+            status=400,
+        ), 400
+    return None
+
+
+def _format_api_details(exc: ApiError) -> list[str]:
+    messages = [str(exc)]
+    error = exc.payload.get("error") if isinstance(exc.payload, dict) else None
+    details = error.get("details") if isinstance(error, dict) else None
+    if isinstance(details, list):
+        for item in details:
+            if isinstance(item, dict):
+                field = item.get("field", "")
+                issue = item.get("issue", "")
+                messages.append(f"{field}: {issue}".strip(": "))
+    return messages
+
+
+@admin_films_bp.route("/admin/films/nouveau", methods=["GET", "POST"])
+@admin_required
+def nouveau():
+    values = film_form_values()
+    erreurs: list[str] = []
+
+    if request.method == "POST":
+        bad = _csrf_or_400()
+        if bad:
+            return bad
+
+        values = {
+            "titre": request.form.get("titre") or "",
+            "annee": request.form.get("annee") or "",
+            "realisateur": request.form.get("realisateur") or "",
+            "genres": request.form.get("genres") or "",
+            "duree_minutes": request.form.get("duree_minutes") or "",
+            "synopsis": request.form.get("synopsis") or "",
+            "affiche_url": request.form.get("affiche_url") or "",
+            "support_type": request.form.get("support_type") or "physique",
+            "support_format": request.form.get("support_format") or "",
+            "support_emplacement": request.form.get("support_emplacement") or "",
+        }
+        film_payload, film_erreurs = film_fields_from_form(request.form)
+        support, support_erreurs = support_from_form(
+            {
+                "type": values["support_type"],
+                "format": values["support_format"],
+                "emplacement": values["support_emplacement"],
+            }
+        )
+        erreurs = film_erreurs + support_erreurs
+        if not erreurs and support is not None:
+            body = {**film_payload, "supports": [support]}
+            try:
+                created = post_json("/api/v1/films", body, auth=True, expected=(201,))
+                film_id = created.get("id") if isinstance(created, dict) else None
+                if not film_id:
+                    erreurs.append("Réponse API inattendue.")
+                else:
+                    return redirect(url_for("films.detail", film_id=film_id), code=303)
+            except ApiError as exc:
+                if exc.status_code in (401, 403, 503) or exc.status_code is None:
+                    return handle_api_error(exc)
+                erreurs = _format_api_details(exc)
+
+    return render_template(
+        "admin/film_form.html",
+        mode="create",
+        values=values,
+        erreurs=erreurs,
+        physic_formats=PHYSIC_FORMATS,
+        numeric_formats=NUMERIC_FORMATS,
+        csrf_token=ensure_csrf_token(),
+    )
+
+
+@admin_films_bp.route("/admin/films/<film_id>/modifier", methods=["GET", "POST"])
+@admin_required
+def modifier(film_id: str):
+    try:
+        film = get_json(f"/api/v1/films/{film_id}", auth=True)
+    except ApiError as exc:
+        return handle_api_error(exc)
+    if not isinstance(film, dict):
+        return render_template("errors/503.html", message="Réponse API inattendue"), 503
+
+    values = film_form_values(film)
+    erreurs: list[str] = []
+
+    if request.method == "POST":
+        bad = _csrf_or_400()
+        if bad:
+            return bad
+        values = {
+            "titre": request.form.get("titre") or "",
+            "annee": request.form.get("annee") or "",
+            "realisateur": request.form.get("realisateur") or "",
+            "genres": request.form.get("genres") or "",
+            "duree_minutes": request.form.get("duree_minutes") or "",
+            "synopsis": request.form.get("synopsis") or "",
+            "affiche_url": request.form.get("affiche_url") or "",
+        }
+        payload, erreurs = film_fields_from_form(request.form)
+        if not erreurs:
+            try:
+                patch_json(f"/api/v1/films/{film_id}", payload, auth=True)
+                return redirect(url_for("films.detail", film_id=film_id), code=303)
+            except ApiError as exc:
+                if exc.status_code in (401, 403, 404, 503) or exc.status_code is None:
+                    return handle_api_error(exc)
+                erreurs = _format_api_details(exc)
+
+    return render_template(
+        "admin/film_form.html",
+        mode="edit",
+        film=film,
+        values=values,
+        erreurs=erreurs,
+        physic_formats=PHYSIC_FORMATS,
+        numeric_formats=NUMERIC_FORMATS,
+        csrf_token=ensure_csrf_token(),
+    )
+
+
+@admin_films_bp.post("/admin/films/<film_id>/supprimer")
+@admin_required
+def supprimer(film_id: str):
+    bad = _csrf_or_400()
+    if bad:
+        return bad
+    try:
+        delete_json(f"/api/v1/films/{film_id}", auth=True)
+    except ApiError as exc:
+        return handle_api_error(exc)
+    return redirect(url_for("films.liste"), code=303)
+
+
+@admin_films_bp.post("/admin/films/<film_id>/supports")
+@admin_required
+def ajouter_support(film_id: str):
+    bad = _csrf_or_400()
+    if bad:
+        return bad
+    support, erreurs = support_from_form(request.form)
+    if erreurs or support is None:
+        try:
+            film = get_json(f"/api/v1/films/{film_id}", auth=True)
+        except ApiError as exc:
+            return handle_api_error(exc)
+        return render_template(
+            "films/detail.html",
+            film=film if isinstance(film, dict) else {"id": film_id, "titre": film_id, "supports": []},
+            mon_suivi=(film.get("mon_suivi") if isinstance(film, dict) else {"vu": False, "note": None}),
+            erreurs=erreurs,
+            admin_erreurs=erreurs,
+            csrf_token=ensure_csrf_token(),
+            physic_formats=PHYSIC_FORMATS,
+            numeric_formats=NUMERIC_FORMATS,
+        )
+
+    try:
+        post_json(f"/api/v1/films/{film_id}/supports", support, auth=True, expected=(201,))
+    except ApiError as exc:
+        return handle_api_error(exc)
+    return redirect(url_for("films.detail", film_id=film_id), code=303)
+
+
+@admin_films_bp.post("/admin/films/<film_id>/supports/<support_id>/modifier")
+@admin_required
+def modifier_support(film_id: str, support_id: str):
+    bad = _csrf_or_400()
+    if bad:
+        return bad
+    support, erreurs = support_from_form(request.form)
+    if erreurs or support is None:
+        return redirect(url_for("films.detail", film_id=film_id))
+    try:
+        patch_json(
+            f"/api/v1/films/{film_id}/supports/{support_id}",
+            support,
+            auth=True,
+        )
+    except ApiError as exc:
+        return handle_api_error(exc)
+    return redirect(url_for("films.detail", film_id=film_id), code=303)
+
+
+@admin_films_bp.post("/admin/films/<film_id>/supports/<support_id>/supprimer")
+@admin_required
+def supprimer_support(film_id: str, support_id: str):
+    bad = _csrf_or_400()
+    if bad:
+        return bad
+    try:
+        delete_json(f"/api/v1/films/{film_id}/supports/{support_id}", auth=True)
+    except ApiError as exc:
+        if exc.status_code == 409:
+            try:
+                film = get_json(f"/api/v1/films/{film_id}", auth=True)
+            except ApiError as inner:
+                return handle_api_error(inner)
+            return render_template(
+                "films/detail.html",
+                film=film if isinstance(film, dict) else {"id": film_id, "supports": []},
+                mon_suivi=(film.get("mon_suivi") if isinstance(film, dict) else {"vu": False, "note": None}),
+                erreurs=[],
+                admin_erreurs=["Impossible de supprimer le dernier support."],
+                csrf_token=ensure_csrf_token(),
+                physic_formats=PHYSIC_FORMATS,
+                numeric_formats=NUMERIC_FORMATS,
+            )
+        return handle_api_error(exc)
+    return redirect(url_for("films.detail", film_id=film_id), code=303)

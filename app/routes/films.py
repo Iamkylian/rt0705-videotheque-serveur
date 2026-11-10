@@ -9,6 +9,7 @@ from flask import Blueprint, redirect, render_template, request, url_for
 from app.api_errors import handle_api_error
 from app.auth_helpers import login_required
 from app.csrf import ensure_csrf_token, validate_csrf_token
+from app.forms_films import NUMERIC_FORMATS, PHYSIC_FORMATS
 from app.services.api_client import ApiError, get_json, patch_json
 
 films_bp = Blueprint("films", __name__)
@@ -89,7 +90,10 @@ def detail(film_id: str):
         film=film,
         mon_suivi=mon_suivi,
         erreurs=[],
+        admin_erreurs=[],
         csrf_token=ensure_csrf_token(),
+        physic_formats=PHYSIC_FORMATS,
+        numeric_formats=NUMERIC_FORMATS,
     )
 
 
@@ -127,7 +131,10 @@ def mon_suivi(film_id: str):
                     film=film if isinstance(film, dict) else {"id": film_id, "titre": film_id},
                     mon_suivi={"vu": True, "note": None},
                     erreurs=["La note doit être un entier entre 1 et 5, ou vide."],
+                    admin_erreurs=[],
                     csrf_token=ensure_csrf_token(),
+                    physic_formats=PHYSIC_FORMATS,
+                    numeric_formats=NUMERIC_FORMATS,
                 )
             body["note"] = note
 
@@ -144,7 +151,10 @@ def mon_suivi(film_id: str):
                 film=film if isinstance(film, dict) else {"id": film_id},
                 mon_suivi={"vu": vu, "note": body.get("note")},
                 erreurs=[str(exc)],
+                admin_erreurs=[],
                 csrf_token=ensure_csrf_token(),
+                physic_formats=PHYSIC_FORMATS,
+                numeric_formats=NUMERIC_FORMATS,
             )
         return handle_api_error(exc)
 

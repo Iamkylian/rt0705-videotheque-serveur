@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}
+  {% if mode == 'create' %}Nouveau film{% else %}Modifier {{ values.titre }}{% endif %}
+  — Vidéothèque RT0705
+{% endblock %}
+
+{% block content %}
+  <section class="panel">
+    <p class="eyebrow"><a href="{{ url_for('films.liste') }}">← Catalogue</a></p>
+    <h1>{% if mode == 'create' %}Nouveau film{% else %}Modifier le film{% endif %}</h1>
+
+    {% if erreurs %}
+      <ul class="errors">
+        {% for erreur in erreurs %}
+          <li>{{ erreur }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+
+    <form method="post" class="demo-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+
+      <label>
+        Titre
+        <input type="text" name="titre" value="{{ values.titre }}" required maxlength="200" />
+      </label>
+      <label>
+        Année
+        <input type="number" name="annee" value="{{ values.annee }}" required />
+      </label>
+      <label>
+        Réalisateur
+        <input type="text" name="realisateur" value="{{ values.realisateur }}" maxlength="120" />
+      </label>
+      <label>
+        Genres (séparés par des virgules)
+        <input type="text" name="genres" value="{{ values.genres }}" placeholder="Science-fiction, Thriller" />
+      </label>
+      <label>
+        Durée (minutes)
+        <input type="number" name="duree_minutes" value="{{ values.duree_minutes }}" min="1" max="600" />
+      </label>
+      <label>
+        Synopsis
+        <textarea name="synopsis" rows="4" maxlength="2000">{{ values.synopsis }}</textarea>
+      </label>
+      <label>
+        URL d’affiche (https://…)
+        <input type="url" name="affiche_url" value="{{ values.affiche_url }}" />
+      </label>
+
+      {% if mode == 'create' %}
+        <h2>Premier support (obligatoire)</h2>
+        <label>
+          Type
+          <select name="support_type" id="support_type">
+            <option value="physique" {% if values.support_type == 'physique' %}selected{% endif %}>physique</option>
+            <option value="numerique" {% if values.support_type == 'numerique' %}selected{% endif %}>numerique</option>
+          </select>
+        </label>
+        <label>
+          Format
+          <select name="support_format" id="support_format">
+            {% for fmt in physic_formats %}
+              <option value="{{ fmt }}" data-type="physique" {% if values.support_format == fmt %}selected{% endif %}>{{ fmt }}</option>
+            {% endfor %}
+            {% for fmt in numeric_formats %}
+              <option value="{{ fmt }}" data-type="numerique" {% if values.support_format == fmt and values.support_type == 'numerique' %}selected{% endif %}>{{ fmt }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>
+          Emplacement
+          <input type="text" name="support_emplacement" value="{{ values.support_emplacement }}" required maxlength="255" />
+        </label>
+      {% endif %}
+
+      <button type="submit">{% if mode == 'create' %}Créer{% else %}Enregistrer{% endif %}</button>
+    </form>
+  </section>
+{% endblock %}

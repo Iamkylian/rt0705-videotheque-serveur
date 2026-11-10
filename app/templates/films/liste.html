@@ -6,6 +6,9 @@
   <section class="panel">
     <h1>Catalogue</h1>
     <p>Films partagés. Le suivi <code>vu</code> / note est personnel à votre compte.</p>
+    {% if current_user and current_user.role == 'admin' %}
+      <p><a href="{{ url_for('admin_films.nouveau') }}">+ Nouveau film</a></p>
+    {% endif %}
 
     <form method="get" action="{{ url_for('films.liste') }}" class="demo-form filters-form">
       <label>
