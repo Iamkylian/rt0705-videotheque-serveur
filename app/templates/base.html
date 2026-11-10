@@ -10,13 +10,31 @@
     <header class="site-header">
       <p class="brand"><a href="{{ url_for('index') }}">RT0705 — Vidéothèque</a></p>
       <p class="tagline">Serveur de présentation Flask/Jinja2</p>
-      <nav class="site-nav" aria-label="Exercices TP">
-        <a href="{{ url_for('demo.page_simple') }}">Page simple</a>
-        <a href="{{ url_for('demo.formulaire') }}">Formulaire</a>
-        <a href="{{ url_for('demo.films_json') }}">JSON</a>
+      <nav class="site-nav" aria-label="Navigation principale">
+        {% if is_authenticated %}
+          <a href="{{ url_for('films.liste') }}">Films</a>
+          <span class="nav-user">{{ current_user.nom_affiche }} ({{ current_user.role }})</span>
+          <form method="post" action="{{ url_for('auth.deconnexion') }}" class="nav-logout">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+            <button type="submit">Déconnexion</button>
+          </form>
+        {% else %}
+          <a href="{{ url_for('auth.connexion') }}">Connexion</a>
+        {% endif %}
+        <a href="{{ url_for('statut') }}">Statut</a>
+        <a href="{{ url_for('demo.page_simple') }}">Démos TP</a>
       </nav>
     </header>
     <main class="site-main">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <ul class="errors">
+            {% for category, message in messages %}
+              <li>{{ message }}</li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      {% endwith %}
       {% block content %}{% endblock %}
     </main>
   </body>

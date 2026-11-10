@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}Connexion — Vidéothèque RT0705{% endblock %}
+
+{% block content %}
+  <section class="panel">
+    <h1>Connexion</h1>
+    <p>
+      Identifiez-vous pour accéder au catalogue. Le jeton API reste côté serveur ;
+      le navigateur ne reçoit qu’un cookie de session.
+    </p>
+
+    {% if erreurs %}
+      <ul class="errors">
+        {% for erreur in erreurs %}
+          <li>{{ erreur }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+
+    <form method="post" action="{{ url_for('auth.connexion') }}" class="demo-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+      <label>
+        Email
+        <input type="email" name="email" value="{{ email }}" required autocomplete="username" />
+      </label>
+      <label>
+        Mot de passe
+        <input type="password" name="mot_de_passe" required autocomplete="current-password" />
+      </label>
+      <button type="submit">Se connecter</button>
+    </form>
+  </section>
+{% endblock %}

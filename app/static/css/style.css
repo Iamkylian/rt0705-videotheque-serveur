@@ -185,3 +185,26 @@ pre {
   letter-spacing: 0.04em;
   color: var(--muted);
 }
+
+.nav-user {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.nav-logout {
+  display: inline;
+  margin: 0;
+}
+
+.nav-logout button {
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.nav-logout button:hover {
+  border-color: var(--ink);
+}

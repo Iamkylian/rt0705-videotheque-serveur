@@ -4,11 +4,11 @@
 
 {% block content %}
   <section class="panel">
-    <h1>Bootstrap frontend</h1>
+    <h1>Statut bootstrap</h1>
     <p>
-      Serveur de présentation Flask/Jinja2. Le catalogue complet arrivera après
-      l’auth et le CRUD côté API. En attendant, les exercices préparatoires du
-      sujet sont disponibles ci-dessous.
+      Page de diagnostic. La navigation métier passe par
+      <a href="{{ url_for('auth.connexion') }}">Connexion</a>
+      puis le catalogue. Les exercices TP restent disponibles ci-dessous.
     </p>
 
     <h2>Exercices TP</h2>
