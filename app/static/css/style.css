@@ -208,3 +208,35 @@ pre {
 .nav-logout button:hover {
   border-color: var(--ink);
 }
+
+.filters-form {
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  align-items: end;
+}
+
+.filters-form button {
+  justify-self: start;
+}
+
+.checkbox-row {
+  display: flex !important;
+  align-items: center;
+  gap: 0.5rem;
+  grid-template-columns: none !important;
+}
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  margin-top: 1rem;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.panel h2 {
+  margin-top: 1.75rem;
+}

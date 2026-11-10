@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}Indisponible — Vidéothèque RT0705{% endblock %}
+
+{% block content %}
+  <section class="panel">
+    <h1>Service indisponible</h1>
+    <p>L’API backend ne répond pas correctement pour le moment.</p>
+    {% if message %}
+      <p class="muted"><code>{{ message }}</code></p>
+    {% endif %}
+    <p><a href="{{ url_for('index') }}">Réessayer</a></p>
+  </section>
+{% endblock %}

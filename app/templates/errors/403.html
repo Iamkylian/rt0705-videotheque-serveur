@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block title %}Accès refusé — Vidéothèque RT0705{% endblock %}
+
+{% block content %}
+  <section class="panel">
+    <h1>Accès refusé</h1>
+    <p>Vous n’avez pas les droits nécessaires pour cette action.</p>
+    <p><a href="{{ url_for('films.liste') }}">Retour au catalogue</a></p>
+  </section>
+{% endblock %}

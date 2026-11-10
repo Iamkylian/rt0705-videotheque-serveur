@@ -1,22 +1,151 @@
-"""Film catalogue routes (Lot 1: authenticated stub; Lot 2: full UI)."""
+"""Film catalogue routes: list, detail, personal tracking."""
 
 from __future__ import annotations
 
-from flask import Blueprint, render_template
+from typing import Any
 
+from flask import Blueprint, redirect, render_template, request, url_for
+
+from app.api_errors import handle_api_error
 from app.auth_helpers import login_required
-from app.csrf import ensure_csrf_token
+from app.csrf import ensure_csrf_token, validate_csrf_token
+from app.services.api_client import ApiError, get_json, patch_json
 
 films_bp = Blueprint("films", __name__)
+
+
+def _list_params_from_request() -> dict[str, Any]:
+    params: dict[str, Any] = {}
+    q = (request.args.get("q") or "").strip()
+    if q:
+        params["q"] = q
+    genre = (request.args.get("genre") or "").strip()
+    if genre:
+        params["genre"] = genre
+    vu = (request.args.get("vu") or "").strip()
+    if vu in {"true", "false"}:
+        params["vu"] = vu
+    sort = (request.args.get("sort") or "").strip()
+    if sort:
+        params["sort"] = sort
+    page = (request.args.get("page") or "").strip()
+    if page:
+        params["page"] = page
+    limit = (request.args.get("limit") or "").strip()
+    if limit:
+        params["limit"] = limit
+    return params
 
 
 @films_bp.get("/films")
 @login_required
 def liste():
-    """Temporary authenticated landing page until Lot 2 catalogue is wired."""
+    params = _list_params_from_request()
+    if "page" not in params:
+        params["page"] = "1"
+    if "limit" not in params:
+        params["limit"] = "20"
+    if "sort" not in params:
+        params["sort"] = "cree_le_desc"
+
+    try:
+        payload = get_json("/api/v1/films", auth=True, params=params)
+    except ApiError as exc:
+        return handle_api_error(exc)
+
+    items = payload.get("items") if isinstance(payload, dict) else None
+    pagination = payload.get("pagination") if isinstance(payload, dict) else None
+    if not isinstance(items, list) or not isinstance(pagination, dict):
+        return render_template("errors/503.html", message="Réponse API inattendue"), 503
+
     return render_template(
         "films/liste.html",
+        films=items,
+        pagination=pagination,
+        filters={
+            "q": params.get("q", ""),
+            "genre": params.get("genre", ""),
+            "vu": params.get("vu", ""),
+            "sort": params.get("sort", "cree_le_desc"),
+        },
         csrf_token=ensure_csrf_token(),
-        placeholder=True,
-        films=[],
     )
+
+
+@films_bp.get("/films/<film_id>")
+@login_required
+def detail(film_id: str):
+    try:
+        film = get_json(f"/api/v1/films/{film_id}", auth=True)
+    except ApiError as exc:
+        return handle_api_error(exc)
+
+    if not isinstance(film, dict):
+        return render_template("errors/503.html", message="Réponse API inattendue"), 503
+
+    mon_suivi = film.get("mon_suivi") or {"vu": False, "note": None}
+    return render_template(
+        "films/detail.html",
+        film=film,
+        mon_suivi=mon_suivi,
+        erreurs=[],
+        csrf_token=ensure_csrf_token(),
+    )
+
+
+@films_bp.post("/films/<film_id>/mon-suivi")
+@login_required
+def mon_suivi(film_id: str):
+    if not validate_csrf_token(request.form.get("csrf_token")):
+        return render_template(
+            "errors/generic.html",
+            message="Jeton CSRF invalide. Rechargez la page.",
+            status=400,
+        ), 400
+
+    vu = request.form.get("vu") == "on"
+    note_raw = (request.form.get("note") or "").strip()
+    body: dict[str, Any]
+    if not vu:
+        body = {"vu": False}
+    else:
+        body = {"vu": True}
+        if note_raw == "":
+            body["note"] = None
+        else:
+            try:
+                note = int(note_raw)
+            except ValueError:
+                note = None
+            if note is None or note < 1 or note > 5:
+                try:
+                    film = get_json(f"/api/v1/films/{film_id}", auth=True)
+                except ApiError as exc:
+                    return handle_api_error(exc)
+                return render_template(
+                    "films/detail.html",
+                    film=film if isinstance(film, dict) else {"id": film_id, "titre": film_id},
+                    mon_suivi={"vu": True, "note": None},
+                    erreurs=["La note doit être un entier entre 1 et 5, ou vide."],
+                    csrf_token=ensure_csrf_token(),
+                )
+            body["note"] = note
+
+    try:
+        patch_json(f"/api/v1/films/{film_id}/mon-suivi", body, auth=True)
+    except ApiError as exc:
+        if exc.status_code == 422:
+            try:
+                film = get_json(f"/api/v1/films/{film_id}", auth=True)
+            except ApiError as inner:
+                return handle_api_error(inner)
+            return render_template(
+                "films/detail.html",
+                film=film if isinstance(film, dict) else {"id": film_id},
+                mon_suivi={"vu": vu, "note": body.get("note")},
+                erreurs=[str(exc)],
+                csrf_token=ensure_csrf_token(),
+            )
+        return handle_api_error(exc)
+
+    return redirect(url_for("films.detail", film_id=film_id), code=303)

@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}{{ film.titre }} — Vidéothèque RT0705{% endblock %}
+
+{% block content %}
+  <section class="panel">
+    <p class="eyebrow"><a href="{{ url_for('films.liste') }}">← Catalogue</a></p>
+    <h1>{{ film.titre }}</h1>
+    <dl class="status-list">
+      <div>
+        <dt>Année</dt>
+        <dd>{{ film.annee }}</dd>
+      </div>
+      <div>
+        <dt>Réalisateur</dt>
+        <dd>{{ film.realisateur or "—" }}</dd>
+      </div>
+      <div>
+        <dt>Genres</dt>
+        <dd>{{ (film.genres or []) | join(", ") or "—" }}</dd>
+      </div>
+      <div>
+        <dt>Durée</dt>
+        <dd>{% if film.duree_minutes %}{{ film.duree_minutes }} min{% else %}—{% endif %}</dd>
+      </div>
+      <div>
+        <dt>Synopsis</dt>
+        <dd>{{ film.synopsis or "—" }}</dd>
+      </div>
+    </dl>
+
+    <h2>Supports</h2>
+    {% if film.supports %}
+      <table class="demo-table">
+        <thead>
+          <tr>
+            <th>Type</th>
+            <th>Format</th>
+            <th>Emplacement</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for support in film.supports %}
+            <tr>
+              <td>{{ support.type }}</td>
+              <td>{{ support.format }}</td>
+              <td>{{ support.emplacement }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p>Aucun support.</p>
+    {% endif %}
+
+    <h2>Mon suivi</h2>
+    {% if erreurs %}
+      <ul class="errors">
+        {% for erreur in erreurs %}
+          <li>{{ erreur }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+
+    <form
+      method="post"
+      action="{{ url_for('films.mon_suivi', film_id=film.id) }}"
+      class="demo-form"
+    >
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+      <label class="checkbox-row">
+        <input type="checkbox" name="vu" {% if mon_suivi.vu %}checked{% endif %} />
+        Film vu
+      </label>
+      <label>
+        Note (1 à 5, optionnelle si vu)
+        <select name="note">
+          <option value="" {% if not mon_suivi.note %}selected{% endif %}>—</option>
+          {% for n in range(1, 6) %}
+            <option value="{{ n }}" {% if mon_suivi.note == n %}selected{% endif %}>{{ n }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <button type="submit">Enregistrer mon suivi</button>
+    </form>
+  </section>
+{% endblock %}

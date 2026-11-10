@@ -5,19 +5,82 @@
 {% block content %}
   <section class="panel">
     <h1>Catalogue</h1>
-    {% if placeholder %}
-      <p>
-        Connexion réussie. Le catalogue branché sur
-        <code>GET /api/v1/films</code> arrive au <strong>Lot 2</strong>.
-      </p>
-      <p>
-        Utilisateur :
-        <code>{{ current_user.email }}</code>
-        (rôle <code>{{ current_user.role }}</code>)
-      </p>
+    <p>Films partagés. Le suivi <code>vu</code> / note est personnel à votre compte.</p>
+
+    <form method="get" action="{{ url_for('films.liste') }}" class="demo-form filters-form">
+      <label>
+        Recherche
+        <input type="text" name="q" value="{{ filters.q }}" maxlength="100" placeholder="Titre, réalisateur…" />
+      </label>
+      <label>
+        Genre
+        <input type="text" name="genre" value="{{ filters.genre }}" placeholder="ex. Science-fiction" />
+      </label>
+      <label>
+        Vu
+        <select name="vu">
+          <option value="" {% if filters.vu == '' %}selected{% endif %}>Tous</option>
+          <option value="true" {% if filters.vu == 'true' %}selected{% endif %}>Vus</option>
+          <option value="false" {% if filters.vu == 'false' %}selected{% endif %}>Non vus</option>
+        </select>
+      </label>
+      <label>
+        Tri
+        <select name="sort">
+          <option value="cree_le_desc" {% if filters.sort == 'cree_le_desc' %}selected{% endif %}>Plus récents</option>
+          <option value="titre_asc" {% if filters.sort == 'titre_asc' %}selected{% endif %}>Titre A→Z</option>
+          <option value="titre_desc" {% if filters.sort == 'titre_desc' %}selected{% endif %}>Titre Z→A</option>
+          <option value="annee_desc" {% if filters.sort == 'annee_desc' %}selected{% endif %}>Année ↓</option>
+          <option value="annee_asc" {% if filters.sort == 'annee_asc' %}selected{% endif %}>Année ↑</option>
+        </select>
+      </label>
+      <button type="submit">Filtrer</button>
+    </form>
+
+    {% if films %}
+      <table class="demo-table">
+        <thead>
+          <tr>
+            <th>Titre</th>
+            <th>Année</th>
+            <th>Réalisateur</th>
+            <th>Mon suivi</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for film in films %}
+            <tr>
+              <td><a href="{{ url_for('films.detail', film_id=film.id) }}">{{ film.titre }}</a></td>
+              <td>{{ film.annee }}</td>
+              <td>{{ film.realisateur or "—" }}</td>
+              <td>
+                {% set suivi = film.mon_suivi or {} %}
+                {% if suivi.vu %}
+                  Vu{% if suivi.note %} · note {{ suivi.note }}/5{% endif %}
+                {% else %}
+                  Non vu
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
     {% else %}
-      {# Lot 2 will render the film table here. #}
-      <p>Aucun film à afficher.</p>
+      <p>Aucun film trouvé.</p>
+    {% endif %}
+
+    {% if pagination and pagination.pages > 1 %}
+      <nav class="pagination" aria-label="Pagination">
+        {% if pagination.page > 1 %}
+          <a href="{{ url_for('films.liste', q=filters.q, genre=filters.genre, vu=filters.vu, sort=filters.sort, page=pagination.page - 1) }}">← Précédent</a>
+        {% endif %}
+        <span>Page {{ pagination.page }} / {{ pagination.pages }} ({{ pagination.total }} films)</span>
+        {% if pagination.page < pagination.pages %}
+          <a href="{{ url_for('films.liste', q=filters.q, genre=filters.genre, vu=filters.vu, sort=filters.sort, page=pagination.page + 1) }}">Suivant →</a>
+        {% endif %}
+      </nav>
+    {% elif pagination %}
+      <p class="muted">{{ pagination.total }} film(s)</p>
     {% endif %}
   </section>
 {% endblock %}
