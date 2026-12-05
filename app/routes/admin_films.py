@@ -160,6 +160,30 @@ def supprimer(film_id: str):
     return redirect(url_for("films.liste"), code=303)
 
 
+def _render_film_detail(
+    film_id: str,
+    *,
+    admin_erreurs: list[str] | None = None,
+    open_support_panel: str | None = None,
+):
+    try:
+        film = get_json(f"/api/v1/films/{film_id}", auth=True)
+    except ApiError as exc:
+        return handle_api_error(exc)
+    film_dict = film if isinstance(film, dict) else {"id": film_id, "titre": film_id, "supports": []}
+    return render_template(
+        "films/detail.html",
+        film=film_dict,
+        mon_suivi=(film_dict.get("mon_suivi") or {"vu": False, "note": None}),
+        erreurs=[],
+        admin_erreurs=admin_erreurs or [],
+        open_support_panel=open_support_panel or "",
+        csrf_token=ensure_csrf_token(),
+        physic_formats=PHYSIC_FORMATS,
+        numeric_formats=NUMERIC_FORMATS,
+    )
+
+
 @admin_films_bp.post("/admin/films/<film_id>/supports")
 @admin_required
 def ajouter_support(film_id: str):
@@ -168,19 +192,10 @@ def ajouter_support(film_id: str):
         return bad
     support, erreurs = support_from_form(request.form)
     if erreurs or support is None:
-        try:
-            film = get_json(f"/api/v1/films/{film_id}", auth=True)
-        except ApiError as exc:
-            return handle_api_error(exc)
-        return render_template(
-            "films/detail.html",
-            film=film if isinstance(film, dict) else {"id": film_id, "titre": film_id, "supports": []},
-            mon_suivi=(film.get("mon_suivi") if isinstance(film, dict) else {"vu": False, "note": None}),
-            erreurs=erreurs,
+        return _render_film_detail(
+            film_id,
             admin_erreurs=erreurs,
-            csrf_token=ensure_csrf_token(),
-            physic_formats=PHYSIC_FORMATS,
-            numeric_formats=NUMERIC_FORMATS,
+            open_support_panel="add",
         )
 
     try:
@@ -198,7 +213,11 @@ def modifier_support(film_id: str, support_id: str):
         return bad
     support, erreurs = support_from_form(request.form)
     if erreurs or support is None:
-        return redirect(url_for("films.detail", film_id=film_id))
+        return _render_film_detail(
+            film_id,
+            admin_erreurs=erreurs,
+            open_support_panel=f"edit-{support_id}",
+        )
     try:
         patch_json(
             f"/api/v1/films/{film_id}/supports/{support_id}",
@@ -220,19 +239,9 @@ def supprimer_support(film_id: str, support_id: str):
         delete_json(f"/api/v1/films/{film_id}/supports/{support_id}", auth=True)
     except ApiError as exc:
         if exc.status_code == 409:
-            try:
-                film = get_json(f"/api/v1/films/{film_id}", auth=True)
-            except ApiError as inner:
-                return handle_api_error(inner)
-            return render_template(
-                "films/detail.html",
-                film=film if isinstance(film, dict) else {"id": film_id, "supports": []},
-                mon_suivi=(film.get("mon_suivi") if isinstance(film, dict) else {"vu": False, "note": None}),
-                erreurs=[],
+            return _render_film_detail(
+                film_id,
                 admin_erreurs=["Impossible de supprimer le dernier support."],
-                csrf_token=ensure_csrf_token(),
-                physic_formats=PHYSIC_FORMATS,
-                numeric_formats=NUMERIC_FORMATS,
             )
         return handle_api_error(exc)
     return redirect(url_for("films.detail", film_id=film_id), code=303)

@@ -7,6 +7,10 @@ from typing import Any
 
 PHYSIC_FORMATS = ["DVD", "Blu-ray", "Blu-ray 4K", "VHS", "Autre"]
 NUMERIC_FORMATS = ["MP4", "MKV", "AVI", "Autre"]
+FORMATS_BY_TYPE = {
+    "physique": PHYSIC_FORMATS,
+    "numerique": NUMERIC_FORMATS,
+}
 
 
 def _empty_to_none(value: str) -> str | None:
@@ -38,6 +42,8 @@ def film_fields_from_form(form) -> tuple[dict[str, Any], list[str]]:
     else:
         try:
             annee = int(annee_raw)
+            if annee < 1888 or annee > 2100:
+                erreurs.append("L'année doit être entre 1888 et 2100.")
         except ValueError:
             erreurs.append("L'année doit être un entier.")
 
@@ -45,6 +51,8 @@ def film_fields_from_form(form) -> tuple[dict[str, Any], list[str]]:
     if duree_raw:
         try:
             duree_minutes = int(duree_raw)
+            if duree_minutes < 1 or duree_minutes > 600:
+                erreurs.append("La durée doit être entre 1 et 600 minutes.")
         except ValueError:
             erreurs.append("La durée doit être un entier.")
 
@@ -69,10 +77,16 @@ def support_from_form(form, prefix: str = "") -> tuple[dict[str, Any] | None, li
     fmt = (form.get(f"{prefix}format") or "").strip()
     emplacement = (form.get(f"{prefix}emplacement") or "").strip()
 
-    if support_type not in {"physique", "numerique"}:
+    if support_type not in FORMATS_BY_TYPE:
         erreurs.append("Type de support invalide.")
     if not fmt:
         erreurs.append("Format de support obligatoire.")
+    elif support_type in FORMATS_BY_TYPE and fmt not in FORMATS_BY_TYPE[support_type]:
+        attendus = ", ".join(FORMATS_BY_TYPE[support_type])
+        erreurs.append(
+            f"Format « {fmt} » incompatible avec le type « {support_type} » "
+            f"(attendu : {attendus})."
+        )
     if not emplacement:
         erreurs.append("Emplacement de support obligatoire.")
 

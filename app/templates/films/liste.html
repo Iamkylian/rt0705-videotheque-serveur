@@ -4,11 +4,13 @@
 
 {% block content %}
   <section class="panel">
-    <h1>Catalogue</h1>
+    <div class="panel-lead">
+      <h1>Catalogue</h1>
+      {% if current_user and current_user.role == 'admin' %}
+        <a class="btn-link" href="{{ url_for('admin_films.nouveau') }}">+ Nouveau film</a>
+      {% endif %}
+    </div>
     <p>Films partagés. Le suivi <code>vu</code> / note est personnel à votre compte.</p>
-    {% if current_user and current_user.role == 'admin' %}
-      <p><a href="{{ url_for('admin_films.nouveau') }}">+ Nouveau film</a></p>
-    {% endif %}
 
     <form method="get" action="{{ url_for('films.liste') }}" class="demo-form filters-form">
       <label>
@@ -48,6 +50,9 @@
             <th>Année</th>
             <th>Réalisateur</th>
             <th>Mon suivi</th>
+            {% if current_user and current_user.role == 'admin' %}
+              <th>Actions</th>
+            {% endif %}
           </tr>
         </thead>
         <tbody>
@@ -64,6 +69,11 @@
                   Non vu
                 {% endif %}
               </td>
+              {% if current_user and current_user.role == 'admin' %}
+                <td>
+                  <a class="btn-link" href="{{ url_for('admin_films.modifier', film_id=film.id) }}">Modifier</a>
+                </td>
+              {% endif %}
             </tr>
           {% endfor %}
         </tbody>

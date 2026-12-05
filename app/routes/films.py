@@ -14,6 +14,14 @@ from app.services.api_client import ApiError, get_json, patch_json
 
 films_bp = Blueprint("films", __name__)
 
+ALLOWED_SORTS = {
+    "cree_le_desc",
+    "titre_asc",
+    "titre_desc",
+    "annee_desc",
+    "annee_asc",
+}
+
 
 def _list_params_from_request() -> dict[str, Any]:
     params: dict[str, Any] = {}
@@ -27,13 +35,13 @@ def _list_params_from_request() -> dict[str, Any]:
     if vu in {"true", "false"}:
         params["vu"] = vu
     sort = (request.args.get("sort") or "").strip()
-    if sort:
+    if sort in ALLOWED_SORTS:
         params["sort"] = sort
     page = (request.args.get("page") or "").strip()
-    if page:
+    if page.isdigit() and int(page) >= 1:
         params["page"] = page
     limit = (request.args.get("limit") or "").strip()
-    if limit:
+    if limit.isdigit() and 1 <= int(limit) <= 100:
         params["limit"] = limit
     return params
 
@@ -91,6 +99,7 @@ def detail(film_id: str):
         mon_suivi=mon_suivi,
         erreurs=[],
         admin_erreurs=[],
+        open_support_panel="",
         csrf_token=ensure_csrf_token(),
         physic_formats=PHYSIC_FORMATS,
         numeric_formats=NUMERIC_FORMATS,
@@ -132,6 +141,7 @@ def mon_suivi(film_id: str):
                     mon_suivi={"vu": True, "note": None},
                     erreurs=["La note doit être un entier entre 1 et 5, ou vide."],
                     admin_erreurs=[],
+                    open_support_panel="",
                     csrf_token=ensure_csrf_token(),
                     physic_formats=PHYSIC_FORMATS,
                     numeric_formats=NUMERIC_FORMATS,
@@ -152,6 +162,7 @@ def mon_suivi(film_id: str):
                 mon_suivi={"vu": vu, "note": body.get("note")},
                 erreurs=[str(exc)],
                 admin_erreurs=[],
+                open_support_panel="",
                 csrf_token=ensure_csrf_token(),
                 physic_formats=PHYSIC_FORMATS,
                 numeric_formats=NUMERIC_FORMATS,

@@ -7,7 +7,9 @@
 
 {% block content %}
   <section class="panel">
-    <p class="eyebrow"><a href="{{ url_for('films.liste') }}">← Catalogue</a></p>
+    <p class="page-actions">
+      <a class="btn-link" href="{{ url_for('films.liste') }}">← Catalogue</a>
+    </p>
     <h1>{% if mode == 'create' %}Nouveau film{% else %}Modifier le film{% endif %}</h1>
 
     {% if erreurs %}
@@ -27,7 +29,7 @@
       </label>
       <label>
         Année
-        <input type="number" name="annee" value="{{ values.annee }}" required />
+        <input type="number" name="annee" value="{{ values.annee }}" required min="1888" max="2100" />
       </label>
       <label>
         Réalisateur
@@ -52,31 +54,39 @@
 
       {% if mode == 'create' %}
         <h2>Premier support (obligatoire)</h2>
-        <label>
-          Type
-          <select name="support_type" id="support_type">
-            <option value="physique" {% if values.support_type == 'physique' %}selected{% endif %}>physique</option>
-            <option value="numerique" {% if values.support_type == 'numerique' %}selected{% endif %}>numerique</option>
-          </select>
-        </label>
-        <label>
-          Format
-          <select name="support_format" id="support_format">
-            {% for fmt in physic_formats %}
-              <option value="{{ fmt }}" data-type="physique" {% if values.support_format == fmt %}selected{% endif %}>{{ fmt }}</option>
-            {% endfor %}
-            {% for fmt in numeric_formats %}
-              <option value="{{ fmt }}" data-type="numerique" {% if values.support_format == fmt and values.support_type == 'numerique' %}selected{% endif %}>{{ fmt }}</option>
-            {% endfor %}
-          </select>
-        </label>
-        <label>
-          Emplacement
-          <input type="text" name="support_emplacement" value="{{ values.support_emplacement }}" required maxlength="255" />
-        </label>
+        <div data-support-pair>
+          <label>
+            Type
+            <select name="support_type" id="support_type" data-support-type>
+              <option value="physique" {% if values.support_type == 'physique' %}selected{% endif %}>physique</option>
+              <option value="numerique" {% if values.support_type == 'numerique' %}selected{% endif %}>numerique</option>
+            </select>
+          </label>
+          <label>
+            Format
+            <select name="support_format" id="support_format" data-support-format required>
+              {% for fmt in physic_formats %}
+                <option value="{{ fmt }}" data-type="physique" {% if values.support_type == 'physique' and values.support_format == fmt %}selected{% endif %}>{{ fmt }}</option>
+              {% endfor %}
+              {% for fmt in numeric_formats %}
+                <option value="{{ fmt }}" data-type="numerique" {% if values.support_type == 'numerique' and values.support_format == fmt %}selected{% endif %}>{{ fmt }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <label>
+            Emplacement
+            <input type="text" name="support_emplacement" value="{{ values.support_emplacement }}" required maxlength="255" />
+          </label>
+        </div>
       {% endif %}
 
       <button type="submit">{% if mode == 'create' %}Créer{% else %}Enregistrer{% endif %}</button>
     </form>
   </section>
+{% endblock %}
+
+{% block scripts %}
+  {% if mode == 'create' %}
+    <script src="{{ url_for('static', filename='js/support-format.js') }}"></script>
+  {% endif %}
 {% endblock %}

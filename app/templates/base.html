@@ -4,12 +4,22 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{% block title %}Vidéothèque RT0705{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
   </head>
   <body>
     <header class="site-header">
-      <p class="brand"><a href="{{ url_for('index') }}">RT0705 — Vidéothèque</a></p>
-      <p class="tagline">Serveur de présentation Flask/Jinja2</p>
+      <div class="header-top">
+        <div>
+          <p class="brand"><a href="{{ url_for('index') }}">RT0705 — Vidéothèque</a></p>
+          <p class="tagline">Catalogue partagé · suivi personnel</p>
+        </div>
+      </div>
       <nav class="site-nav" aria-label="Navigation principale">
         {% if is_authenticated %}
           <a href="{{ url_for('films.liste') }}">Films</a>
@@ -17,7 +27,7 @@
             <a href="{{ url_for('admin_films.nouveau') }}">Nouveau film</a>
             <a href="{{ url_for('admin_users.liste') }}">Utilisateurs</a>
           {% endif %}
-          <span class="nav-user">{{ current_user.nom_affiche }} ({{ current_user.role }})</span>
+          <span class="nav-user">{{ current_user.nom_affiche }} · {{ current_user.role }}</span>
           <form method="post" action="{{ url_for('auth.deconnexion') }}" class="nav-logout">
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
             <button type="submit">Déconnexion</button>
@@ -25,8 +35,8 @@
         {% else %}
           <a href="{{ url_for('auth.connexion') }}">Connexion</a>
         {% endif %}
-        <a href="{{ url_for('statut') }}">Statut</a>
-        <a href="{{ url_for('demo.page_simple') }}">Démos TP</a>
+        <a class="nav-secondary" href="{{ url_for('statut') }}">Statut</a>
+        <a class="nav-secondary" href="{{ url_for('demo.page_simple') }}">Démos TP</a>
       </nav>
     </header>
     <main class="site-main">
@@ -41,5 +51,6 @@
       {% endwith %}
       {% block content %}{% endblock %}
     </main>
+    {% block scripts %}{% endblock %}
   </body>
 </html>
