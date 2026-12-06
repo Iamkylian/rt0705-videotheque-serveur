@@ -31,6 +31,9 @@ def film_fields_from_form(form) -> tuple[dict[str, Any], list[str]]:
     duree_raw = (form.get("duree_minutes") or "").strip()
     synopsis = _empty_to_none(form.get("synopsis") or "")
     affiche_url = _empty_to_none(form.get("affiche_url") or "")
+    backdrop_url = _empty_to_none(form.get("backdrop_url") or "")
+    bande_annonce = _empty_to_none(form.get("bande_annonce_youtube") or "")
+    tmdb_raw = (form.get("tmdb_id") or "").strip()
 
     if not titre:
         erreurs.append("Le titre est obligatoire.")
@@ -57,6 +60,21 @@ def film_fields_from_form(form) -> tuple[dict[str, Any], list[str]]:
 
     if affiche_url and not affiche_url.startswith("https://"):
         erreurs.append("L'URL d'affiche doit commencer par https://")
+    if backdrop_url and not backdrop_url.startswith("https://"):
+        erreurs.append("L'URL de backdrop doit commencer par https://")
+
+    tmdb_id: int | None = None
+    if tmdb_raw:
+        try:
+            tmdb_id = int(tmdb_raw)
+            if tmdb_id < 1:
+                erreurs.append("L'identifiant TMDB doit être un entier positif.")
+                tmdb_id = None
+        except ValueError:
+            erreurs.append("L'identifiant TMDB doit être un entier.")
+
+    if bande_annonce and len(bande_annonce) != 11:
+        erreurs.append("La clé YouTube doit faire 11 caractères.")
 
     payload: dict[str, Any] = {
         "titre": titre,
@@ -66,6 +84,9 @@ def film_fields_from_form(form) -> tuple[dict[str, Any], list[str]]:
         "duree_minutes": duree_minutes,
         "synopsis": synopsis,
         "affiche_url": affiche_url,
+        "backdrop_url": backdrop_url,
+        "bande_annonce_youtube": bande_annonce,
+        "tmdb_id": tmdb_id,
     }
     return payload, erreurs
 
@@ -108,6 +129,9 @@ def film_form_values(film: dict[str, Any] | None = None) -> dict[str, Any]:
             "duree_minutes": "",
             "synopsis": "",
             "affiche_url": "",
+            "backdrop_url": "",
+            "bande_annonce_youtube": "",
+            "tmdb_id": "",
             "support_type": "physique",
             "support_format": "DVD",
             "support_emplacement": "",
@@ -120,4 +144,7 @@ def film_form_values(film: dict[str, Any] | None = None) -> dict[str, Any]:
         "duree_minutes": film.get("duree_minutes") or "",
         "synopsis": film.get("synopsis") or "",
         "affiche_url": film.get("affiche_url") or "",
+        "backdrop_url": film.get("backdrop_url") or "",
+        "bande_annonce_youtube": film.get("bande_annonce_youtube") or "",
+        "tmdb_id": film.get("tmdb_id") or "",
     }

@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}Mon espace — Vidéothèque RT0705{% endblock %}
+
+{% block content %}
+  <section class="panel">
+    <h1>Mon espace</h1>
+    <p class="muted">Suivi personnel et gestion du compte.</p>
+
+    <nav class="tabs" aria-label="Sections de l’espace personnel">
+      <a class="tab{% if onglet == 'vus' %} is-active{% endif %}" href="{{ url_for('espace.index', onglet='vus') }}">Mes films vus</a>
+      <a class="tab{% if onglet == 'notes' %} is-active{% endif %}" href="{{ url_for('espace.index', onglet='notes') }}">Mes notes</a>
+      <a class="tab{% if onglet == 'stats' %} is-active{% endif %}" href="{{ url_for('espace.index', onglet='stats') }}">Statistiques</a>
+      <a class="tab{% if onglet == 'compte' %} is-active{% endif %}" href="{{ url_for('espace.index', onglet='compte') }}">Mon compte</a>
+    </nav>
+
+    {% if erreurs %}
+      <ul class="errors">
+        {% for erreur in erreurs %}
+          <li>{{ erreur }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+
+    {% if onglet == 'vus' %}
+      <h2>Mes films vus</h2>
+      {% if suivis %}
+        <ul class="film-grid">
+          {% for item in suivis %}
+            <li class="film-card">
+              <a class="film-card-link" href="{{ url_for('films.detail', film_id=item.film_id) }}">
+                {% if item.affiche_url %}
+                  <img class="film-poster" src="{{ item.affiche_url }}" alt="" loading="lazy" width="300" height="450" />
+                {% else %}
+                  <div class="film-poster film-poster-fallback" aria-hidden="true"><span>{{ item.titre[:1] }}</span></div>
+                {% endif %}
+                <div class="film-card-body">
+                  <h3 class="film-card-title">{{ item.titre }}</h3>
+                  <p class="muted film-card-meta">{{ item.annee }}{% if item.note %} · {{ item.note }}/5{% endif %}</p>
+                </div>
+              </a>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p>Aucun film marqué comme vu.</p>
+      {% endif %}
+
+    {% elif onglet == 'notes' %}
+      <h2>Mes notes</h2>
+      {% if suivis %}
+        <table class="demo-table">
+          <thead>
+            <tr>
+              <th>Film</th>
+              <th>Année</th>
+              <th>Note</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in suivis %}
+              <tr>
+                <td><a href="{{ url_for('films.detail', film_id=item.film_id) }}">{{ item.titre }}</a></td>
+                <td>{{ item.annee }}</td>
+                <td>{{ item.note }}/5</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p>Aucune note enregistrée.</p>
+      {% endif %}
+
+    {% elif onglet == 'stats' and stats %}
+      <h2>Statistiques</h2>
+      <dl class="status-list">
+        <div>
+          <dt>Films vus</dt>
+          <dd>{{ stats.films_vus }}</dd>
+        </div>
+        <div>
+          <dt>Note moyenne</dt>
+          <dd>{% if stats.note_moyenne is not none %}{{ '%.1f'|format(stats.note_moyenne) }}/5{% else %}—{% endif %}</dd>
+        </div>
+        <div>
+          <dt>Genre le plus vu</dt>
+          <dd>{{ stats.genre_le_plus_vu or "—" }}</dd>
+        </div>
+      </dl>
+
+    {% elif onglet == 'compte' %}
+      <h2>Mon compte</h2>
+      <p>
+        <strong>{{ current_user.nom_affiche }}</strong>
+        · {{ current_user.email }}
+        · rôle {{ current_user.role }}
+      </p>
+
+      <h3>Exporter mes données (RGPD)</h3>
+      <p class="muted">Télécharge un JSON contenant le profil (sans secret) et les suivis.</p>
+      <p><a class="btn-link" href="{{ url_for('espace.export_rgpd') }}">Télécharger l’export</a></p>
+
+      <h3>Changer le mot de passe</h3>
+      <form method="post" action="{{ url_for('espace.changer_mot_de_passe') }}" class="demo-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <label>
+          Ancien mot de passe
+          <input type="password" name="ancien_mot_de_passe" required autocomplete="current-password" />
+        </label>
+        <label>
+          Nouveau mot de passe (12 caractères min.)
+          <input type="password" name="nouveau_mot_de_passe" required minlength="12" autocomplete="new-password" />
+        </label>
+        <label>
+          Confirmation
+          <input type="password" name="confirmation" required minlength="12" autocomplete="new-password" />
+        </label>
+        <button type="submit">Mettre à jour</button>
+      </form>
+
+      <h3>Supprimer mon compte</h3>
+      <p class="muted">Action irréversible. Tapez <code>SUPPRIMER</code> puis votre mot de passe.</p>
+      <form method="post" action="{{ url_for('espace.supprimer_compte') }}" class="demo-form" onsubmit="return confirm('Confirmer la suppression définitive du compte ?');">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <label>
+          Confirmation
+          <input type="text" name="confirmation" required placeholder="SUPPRIMER" autocomplete="off" />
+        </label>
+        <label>
+          Mot de passe
+          <input type="password" name="mot_de_passe" required autocomplete="current-password" />
+        </label>
+        <button type="submit" class="danger">Supprimer mon compte</button>
+      </form>
+    {% endif %}
+  </section>
+{% endblock %}

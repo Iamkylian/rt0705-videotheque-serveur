@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Administration — Vidéothèque RT0705{% endblock %}
+
+{% block content %}
+  <section class="panel">
+    <div class="panel-lead">
+      <h1>Administration</h1>
+      <p class="muted">Vue d’ensemble du catalogue et des comptes.</p>
+      <p class="panel-lead-actions">
+        <a class="btn-link" href="{{ export_url }}">Exporter le catalogue (JSON)</a>
+        <a class="btn-quiet" href="{{ url_for('admin_users.liste') }}">Gérer les comptes</a>
+        <a class="btn-quiet" href="{{ url_for('admin_films.tmdb_recherche') }}">Ajouter un film</a>
+      </p>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat-card">
+        <p class="stat-label">Films</p>
+        <p class="stat-value">{{ stats.films }}</p>
+      </div>
+      <div class="stat-card">
+        <p class="stat-label">Comptes actifs</p>
+        <p class="stat-value">{{ comptes.actifs or 0 }}</p>
+      </div>
+      <div class="stat-card">
+        <p class="stat-label">Comptes inactifs</p>
+        <p class="stat-value">{{ comptes.inactifs or 0 }}</p>
+      </div>
+    </div>
+
+    <h2>Par genre</h2>
+    {% if bars_genre %}
+      <ul class="bar-chart" aria-label="Films par genre">
+        {% for row in bars_genre %}
+          <li>
+            <span class="bar-label">{{ row.label }}</span>
+            <span class="bar-track" aria-hidden="true">
+              <span class="bar-fill" style="width: {{ row.pct }}%;"></span>
+            </span>
+            <span class="bar-count">{{ row.count }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">Aucune donnée par genre.</p>
+    {% endif %}
+
+    <h2>Par type de support</h2>
+    {% if bars_support %}
+      <ul class="bar-chart" aria-label="Supports par type">
+        {% for row in bars_support %}
+          <li>
+            <span class="bar-label">{{ row.label }}</span>
+            <span class="bar-track" aria-hidden="true">
+              <span class="bar-fill" style="width: {{ row.pct }}%;"></span>
+            </span>
+            <span class="bar-count">{{ row.count }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">Aucune donnée de support.</p>
+    {% endif %}
+
+    <h2>Par décennie</h2>
+    {% if bars_decennie %}
+      <ul class="bar-chart" aria-label="Films par décennie">
+        {% for row in bars_decennie %}
+          <li>
+            <span class="bar-label">{{ row.label }}</span>
+            <span class="bar-track" aria-hidden="true">
+              <span class="bar-fill" style="width: {{ row.pct }}%;"></span>
+            </span>
+            <span class="bar-count">{{ row.count }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">Aucune donnée par décennie.</p>
+    {% endif %}
+  </section>
+{% endblock %}

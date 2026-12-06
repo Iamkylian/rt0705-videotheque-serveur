@@ -76,6 +76,7 @@ def liste():
             "genre": params.get("genre", ""),
             "vu": params.get("vu", ""),
             "sort": params.get("sort", "cree_le_desc"),
+            "limit": params.get("limit", "20"),
         },
         csrf_token=ensure_csrf_token(),
     )

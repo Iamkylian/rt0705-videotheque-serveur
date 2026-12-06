@@ -48,11 +48,81 @@ def _format_api_details(exc: ApiError) -> list[str]:
     return messages
 
 
+@admin_films_bp.get("/admin/films/tmdb")
+@admin_required
+def tmdb_recherche():
+    q = (request.args.get("q") or "").strip()
+    annee_raw = (request.args.get("annee") or "").strip()
+    erreurs: list[str] = []
+    items: list = []
+
+    if q:
+        params: dict = {"q": q}
+        if annee_raw:
+            try:
+                annee = int(annee_raw)
+                if annee < 1888 or annee > 3000:
+                    erreurs.append("L'année doit être entre 1888 et 3000.")
+                else:
+                    params["annee"] = annee
+            except ValueError:
+                erreurs.append("L'année doit être un entier.")
+        if not erreurs:
+            try:
+                payload = get_json("/api/v1/tmdb/recherche", auth=True, params=params)
+            except ApiError as exc:
+                if exc.status_code in (401, 403, 503) or exc.status_code is None:
+                    return handle_api_error(exc)
+                erreurs = _format_api_details(exc)
+            else:
+                raw_items = payload.get("items") if isinstance(payload, dict) else None
+                if not isinstance(raw_items, list):
+                    return render_template(
+                        "errors/503.html",
+                        message="Réponse API inattendue",
+                    ), 503
+                items = raw_items
+
+    return render_template(
+        "admin/tmdb_recherche.html",
+        q=q,
+        annee=annee_raw,
+        items=items,
+        erreurs=erreurs,
+        csrf_token=ensure_csrf_token(),
+    )
+
+
 @admin_films_bp.route("/admin/films/nouveau", methods=["GET", "POST"])
 @admin_required
 def nouveau():
     values = film_form_values()
     erreurs: list[str] = []
+
+    if request.method == "GET":
+        tmdb_raw = (request.args.get("tmdb_id") or "").strip()
+        if tmdb_raw:
+            try:
+                tmdb_id = int(tmdb_raw)
+            except ValueError:
+                erreurs.append("Identifiant TMDB invalide.")
+            else:
+                try:
+                    prefill = get_json(f"/api/v1/tmdb/films/{tmdb_id}", auth=True)
+                except ApiError as exc:
+                    if exc.status_code in (401, 403, 404, 503) or exc.status_code is None:
+                        return handle_api_error(exc)
+                    erreurs = _format_api_details(exc)
+                else:
+                    if not isinstance(prefill, dict):
+                        return render_template(
+                            "errors/503.html",
+                            message="Réponse API inattendue",
+                        ), 503
+                    values = film_form_values(prefill)
+                    values["support_type"] = "physique"
+                    values["support_format"] = "DVD"
+                    values["support_emplacement"] = ""
 
     if request.method == "POST":
         bad = _csrf_or_400()
@@ -67,6 +137,9 @@ def nouveau():
             "duree_minutes": request.form.get("duree_minutes") or "",
             "synopsis": request.form.get("synopsis") or "",
             "affiche_url": request.form.get("affiche_url") or "",
+            "backdrop_url": request.form.get("backdrop_url") or "",
+            "bande_annonce_youtube": request.form.get("bande_annonce_youtube") or "",
+            "tmdb_id": request.form.get("tmdb_id") or "",
             "support_type": request.form.get("support_type") or "physique",
             "support_format": request.form.get("support_format") or "",
             "support_emplacement": request.form.get("support_emplacement") or "",
@@ -130,6 +203,9 @@ def modifier(film_id: str):
             "duree_minutes": request.form.get("duree_minutes") or "",
             "synopsis": request.form.get("synopsis") or "",
             "affiche_url": request.form.get("affiche_url") or "",
+            "backdrop_url": request.form.get("backdrop_url") or "",
+            "bande_annonce_youtube": request.form.get("bande_annonce_youtube") or "",
+            "tmdb_id": request.form.get("tmdb_id") or "",
         }
         payload, erreurs = film_fields_from_form(request.form)
         if not erreurs:

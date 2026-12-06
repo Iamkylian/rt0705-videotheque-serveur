@@ -9,8 +9,14 @@
   <section class="panel">
     <p class="page-actions">
       <a class="btn-link" href="{{ url_for('films.liste') }}">← Catalogue</a>
+      {% if mode == 'create' %}
+        <a class="btn-link" href="{{ url_for('admin_films.tmdb_recherche') }}">Depuis TMDB</a>
+      {% endif %}
     </p>
     <h1>{% if mode == 'create' %}Nouveau film{% else %}Modifier le film{% endif %}</h1>
+    {% if mode == 'create' and values.tmdb_id %}
+      <p class="muted">Pré-rempli depuis TMDB (id {{ values.tmdb_id }}). Complétez le support puis validez.</p>
+    {% endif %}
 
     {% if erreurs %}
       <ul class="errors">
@@ -22,6 +28,7 @@
 
     <form method="post" class="demo-form">
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+      <input type="hidden" name="tmdb_id" value="{{ values.tmdb_id }}" />
 
       <label>
         Titre
@@ -50,6 +57,21 @@
       <label>
         URL d’affiche (https://…)
         <input type="url" name="affiche_url" value="{{ values.affiche_url }}" />
+      </label>
+      <label>
+        URL de backdrop (https://…)
+        <input type="url" name="backdrop_url" value="{{ values.backdrop_url }}" />
+      </label>
+      <label>
+        Clé YouTube (11 caractères)
+        <input
+          type="text"
+          name="bande_annonce_youtube"
+          value="{{ values.bande_annonce_youtube }}"
+          maxlength="11"
+          pattern="[A-Za-z0-9_-]{11}"
+          placeholder="dQw4w9WgXcQ"
+        />
       </label>
 
       {% if mode == 'create' %}

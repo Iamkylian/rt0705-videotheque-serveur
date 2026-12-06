@@ -14,6 +14,8 @@ services:
     volumes:
       # TP requirement: Flask code shared with the host for live edits.
       - ./app:/app/app
+      # Lab CA (and optional client certs) — read-only, never bake secrets into the image.
+      - ./certs:/app/certs:ro
     networks:
       - frontend
     healthcheck:

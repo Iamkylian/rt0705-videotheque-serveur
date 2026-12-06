@@ -4,12 +4,17 @@
 
 {% block content %}
   <section class="panel">
-    <h1>Comptes utilisateurs</h1>
+    <div class="section-head">
+      <h1>Comptes utilisateurs</h1>
+      <p class="row-actions">
+        <a class="btn-quiet" href="{{ url_for('admin.dashboard') }}">Tableau de bord</a>
+        <a class="btn-link" href="{{ url_for('admin_users.nouveau') }}">+ Nouveau compte</a>
+      </p>
+    </div>
     <p>
       Création de comptes <code>user</code> uniquement. Les administrateurs
       ne peuvent pas être désactivés via cette interface.
     </p>
-    <p><a href="{{ url_for('admin_users.nouveau') }}">+ Nouveau compte</a></p>
 
     {% if erreurs %}
       <ul class="errors">
@@ -62,6 +67,26 @@
                   {% endif %}
                   <button type="submit">Enregistrer</button>
                 </form>
+
+                <details class="reset-password"{% if reset_user_id == user.id %} open{% endif %}>
+                  <summary>Réinitialiser le mot de passe</summary>
+                  <form
+                    method="post"
+                    action="{{ url_for('admin_users.reinitialiser_mot_de_passe', user_id=user.id) }}"
+                    class="demo-form compact-form"
+                  >
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+                    <label>
+                      Nouveau mot de passe (12 car. min.)
+                      <input type="password" name="nouveau_mot_de_passe" required minlength="12" autocomplete="new-password" />
+                    </label>
+                    <label>
+                      Confirmation
+                      <input type="password" name="confirmation" required minlength="12" autocomplete="new-password" />
+                    </label>
+                    <button type="submit">Réinitialiser</button>
+                  </form>
+                </details>
               </td>
             </tr>
           {% endfor %}

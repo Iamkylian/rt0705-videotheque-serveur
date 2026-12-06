@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Confidentialité — Vidéothèque RT0705{% endblock %}
+
+{% block content %}
+  <section class="panel legal-page">
+    <h1>Confidentialité</h1>
+    <p class="muted">
+      Information relative au traitement des données personnelles dans le cadre du projet pédagogique RT0705
+      (RGPD — règlement UE 2016/679).
+    </p>
+
+    <h2>Responsable du traitement</h2>
+    <p>
+      Traitement confié à l’équipe pédagogique du module RT0705 (URCA) pour les besoins du projet universitaire.
+      Contact : via l’équipe pédagogique du module.
+    </p>
+
+    <h2>Données collectées</h2>
+    <ul>
+      <li><strong>Compte</strong> : adresse e-mail, nom affiché, rôle (<code>user</code> / <code>admin</code>), statut actif.</li>
+      <li><strong>Authentification</strong> : mot de passe stocké côté API sous forme de hash (jamais en clair) ; jeton de session côté serveur de présentation.</li>
+      <li><strong>Suivi personnel</strong> : films marqués « vu », notes (1–5) — données privées au compte.</li>
+      <li><strong>Journal d’audit</strong> (administration) : événements de sécurité (connexion, déconnexion, modifications de compte, etc.), sans secret.</li>
+      <li><strong>Technique</strong> : cookie de session HTTP-only ; éventuelle adresse IP transmise à l’API pour le journal (<code>X-Forwarded-For</code>).</li>
+    </ul>
+    <p>Les clés API (TMDB) et certificats restent côté serveurs ; ils ne sont jamais exposés au navigateur.</p>
+
+    <h2>Finalités</h2>
+    <ul>
+      <li>Authentifier les utilisateurs et gérer les sessions.</li>
+      <li>Afficher le catalogue partagé et le suivi personnel privé.</li>
+      <li>Administrer les comptes et le catalogue (rôle admin).</li>
+      <li>Assurer la sécurité (journal d’audit, révocation de sessions).</li>
+    </ul>
+    <p>Base légale : mission pédagogique / intérêt légitime du laboratoire d’enseignement.</p>
+
+    <h2>Durée de conservation</h2>
+    <ul>
+      <li><strong>Compte et suivis</strong> : pendant la durée du projet pédagogique, jusqu’à suppression du compte par l’utilisateur ou l’administrateur.</li>
+      <li><strong>Sessions</strong> : durée limitée (cookie de session serveur) ; révoquées au changement de mot de passe ou à la déconnexion.</li>
+      <li><strong>Journal d’audit</strong> : conservation limitée (TTL prévu côté API, typiquement 90 jours).</li>
+    </ul>
+    <p>À la fin du module, les instances de laboratoire peuvent être détruites ; aucune conservation hors contexte pédagogique n’est prévue.</p>
+
+    <h2>Destinataires</h2>
+    <p>
+      Données accessibles uniquement aux services du projet (présentation, API, base) et, pour l’administration,
+      aux comptes <code>admin</code>. Pas de revente ni de transfert commercial hors UE dans le cadre de ce TP.
+      Enrichissement catalogue via TMDB (métadonnées publiques de films, pas de données personnelles des comptes).
+    </p>
+
+    <h2>Vos droits (RGPD)</h2>
+    <ul>
+      <li><strong>Accès et rectification</strong> : profil visible dans <a href="{{ url_for('espace.index', onglet='compte') }}">Mon espace</a> ; modification du nom / statut via l’administration pour les comptes gérés.</li>
+      <li><strong>Export</strong> : téléchargement JSON (profil sans secret + suivis) depuis l’onglet « Mon compte ».</li>
+      <li><strong>Effacement</strong> : suppression du compte (confirmation + mot de passe) depuis le même onglet ; entraîne la suppression des suivis et sessions associés.</li>
+      <li><strong>Limitation / opposition</strong> : via l’équipe pédagogique (contexte laboratoire).</li>
+    </ul>
+    <p>
+      Vous pouvez également introduire une réclamation auprès de la
+      <a href="https://www.cnil.fr/" rel="noopener noreferrer" target="_blank">CNIL</a>.
+    </p>
+
+    <h2>Sécurité</h2>
+    <p>
+      Communication HTTPS prévue en phase sécurisation ; sessions côté serveur ; CSRF sur les formulaires ;
+      le navigateur ne contacte jamais l’API directement (jeton Bearer uniquement serveur).
+    </p>
+
+    <p class="muted"><a href="{{ url_for('legal.mentions_legales') }}">Mentions légales</a></p>
+  </section>
+{% endblock %}

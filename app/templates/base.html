@@ -1,15 +1,19 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{% block title %}Vidéothèque RT0705{% endblock %}</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem("rt0705-theme");
+          if (stored === "light" || stored === "dark") {
+            document.documentElement.setAttribute("data-theme", stored);
+          }
+        } catch (e) {}
+      })();
+    </script>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
   </head>
   <body>
@@ -19,12 +23,22 @@
           <p class="brand"><a href="{{ url_for('index') }}">RT0705 — Vidéothèque</a></p>
           <p class="tagline">Catalogue partagé · suivi personnel</p>
         </div>
+        <button
+          type="button"
+          id="theme-toggle"
+          class="theme-toggle"
+          aria-pressed="true"
+        >
+          Thème clair
+        </button>
       </div>
       <nav class="site-nav" aria-label="Navigation principale">
         {% if is_authenticated %}
           <a href="{{ url_for('films.liste') }}">Films</a>
+          <a href="{{ url_for('espace.index') }}">Mon espace</a>
           {% if current_user.role == 'admin' %}
-            <a href="{{ url_for('admin_films.nouveau') }}">Nouveau film</a>
+            <a href="{{ url_for('admin.dashboard') }}">Admin</a>
+            <a href="{{ url_for('admin_films.tmdb_recherche') }}">Nouveau film</a>
             <a href="{{ url_for('admin_users.liste') }}">Utilisateurs</a>
           {% endif %}
           <span class="nav-user">{{ current_user.nom_affiche }} · {{ current_user.role }}</span>
@@ -52,8 +66,35 @@
       {% block content %}{% endblock %}
     </main>
     <footer class="site-footer">
-      <p class="muted">version {{ app_version }}</p>
+      <div class="footer-meta">
+        <p class="muted">version {{ app_version }}</p>
+        <p class="footer-links">
+          <a href="{{ url_for('legal.mentions_legales') }}">Mentions légales</a>
+          <span aria-hidden="true">·</span>
+          <a href="{{ url_for('legal.confidentialite') }}">Confidentialité</a>
+        </p>
+      </div>
+      <div class="tmdb-attribution">
+        <a
+          href="https://www.themoviedb.org/"
+          rel="noopener noreferrer"
+          target="_blank"
+          class="tmdb-logo-link"
+        >
+          <img
+            src="{{ url_for('static', filename='img/tmdb-logo.svg') }}"
+            alt="TMDB"
+            width="48"
+            height="48"
+            class="tmdb-logo"
+          />
+        </a>
+        <p class="muted">
+          This product uses the TMDB API but is not endorsed or certified by TMDB.
+        </p>
+      </div>
     </footer>
+    <script src="{{ url_for('static', filename='js/theme.js') }}" defer></script>
     {% block scripts %}{% endblock %}
   </body>
 </html>

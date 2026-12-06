@@ -17,6 +17,15 @@ class Config:
     SECRET_KEY = os.environ["SECRET_KEY"]
     API_BASE_URL = os.environ.get("API_BASE_URL", "http://10.11.14.76:5000").rstrip("/")
     API_TIMEOUT_SECONDS = float(os.environ.get("API_TIMEOUT_SECONDS", "3"))
+    # Lab CA PEM to verify the API certificate (container path, e.g. /app/certs/lab-ca.crt).
+    # Accepts API_CA_FILE or legacy alias API_CA_CERT.
+    API_CA_FILE = (
+        os.environ.get("API_CA_FILE", "").strip()
+        or os.environ.get("API_CA_CERT", "").strip()
+    )
+    # Optional mTLS client certificate/key presented to the API.
+    API_CLIENT_CERT = os.environ.get("API_CLIENT_CERT", "").strip()
+    API_CLIENT_KEY = os.environ.get("API_CLIENT_KEY", "").strip()
     # Build-time git short SHA (Dockerfile ARG/ENV); truncated to 7 chars for display.
     GIT_SHA = os.environ.get("GIT_SHA", "dev")
 

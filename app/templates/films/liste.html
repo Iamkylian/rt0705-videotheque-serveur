@@ -7,7 +7,10 @@
     <div class="panel-lead">
       <h1>Catalogue</h1>
       {% if current_user and current_user.role == 'admin' %}
-        <a class="btn-link" href="{{ url_for('admin_films.nouveau') }}">+ Nouveau film</a>
+        <span class="panel-lead-actions">
+          <a class="btn-link" href="{{ url_for('admin_films.tmdb_recherche') }}">+ Depuis TMDB</a>
+          <a class="btn-link" href="{{ url_for('admin_films.nouveau') }}">Saisie manuelle</a>
+        </span>
       {% endif %}
     </div>
     <p>Films partagés. Le suivi <code>vu</code> / note est personnel à votre compte.</p>
@@ -39,45 +42,54 @@
           <option value="annee_asc" {% if filters.sort == 'annee_asc' %}selected{% endif %}>Année ↑</option>
         </select>
       </label>
+      {% if filters.limit %}
+        <input type="hidden" name="limit" value="{{ filters.limit }}" />
+      {% endif %}
       <button type="submit">Filtrer</button>
     </form>
 
     {% if films %}
-      <table class="demo-table">
-        <thead>
-          <tr>
-            <th>Titre</th>
-            <th>Année</th>
-            <th>Réalisateur</th>
-            <th>Mon suivi</th>
-            {% if current_user and current_user.role == 'admin' %}
-              <th>Actions</th>
-            {% endif %}
-          </tr>
-        </thead>
-        <tbody>
-          {% for film in films %}
-            <tr>
-              <td><a href="{{ url_for('films.detail', film_id=film.id) }}">{{ film.titre }}</a></td>
-              <td>{{ film.annee }}</td>
-              <td>{{ film.realisateur or "—" }}</td>
-              <td>
-                {% set suivi = film.mon_suivi or {} %}
-                {% if suivi.vu %}
-                  Vu{% if suivi.note %} · note {{ suivi.note }}/5{% endif %}
-                {% else %}
-                  Non vu
-                {% endif %}
-              </td>
-              {% if current_user and current_user.role == 'admin' %}
-                <td>
-                  <a class="btn-link" href="{{ url_for('admin_films.modifier', film_id=film.id) }}">Modifier</a>
-                </td>
+      <ul class="film-grid">
+        {% for film in films %}
+          {% set suivi = film.mon_suivi or {} %}
+          <li class="film-card">
+            <a class="film-card-link" href="{{ url_for('films.detail', film_id=film.id) }}">
+              {% if film.affiche_url %}
+                <img
+                  class="film-poster"
+                  src="{{ film.affiche_url }}"
+                  alt="Affiche de {{ film.titre }}"
+                  loading="lazy"
+                  width="300"
+                  height="450"
+                />
+              {% else %}
+                <div class="film-poster film-poster-fallback" aria-hidden="true">
+                  <span>{{ film.titre[:1] }}</span>
+                </div>
               {% endif %}
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
+              <div class="film-card-body">
+                <h2 class="film-card-title">{{ film.titre }}</h2>
+                <p class="muted film-card-meta">
+                  {{ film.annee }}{% if film.realisateur %} · {{ film.realisateur }}{% endif %}
+                </p>
+                <p class="film-card-suivi">
+                  {% if suivi.vu %}
+                    Vu{% if suivi.note %} · {{ suivi.note }}/5{% endif %}
+                  {% else %}
+                    Non vu
+                  {% endif %}
+                </p>
+              </div>
+            </a>
+            {% if current_user and current_user.role == 'admin' %}
+              <p class="film-card-admin">
+                <a href="{{ url_for('admin_films.modifier', film_id=film.id) }}">Modifier</a>
+              </p>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
     {% else %}
       <p>Aucun film trouvé.</p>
     {% endif %}
@@ -85,11 +97,11 @@
     {% if pagination and pagination.pages > 1 %}
       <nav class="pagination" aria-label="Pagination">
         {% if pagination.page > 1 %}
-          <a href="{{ url_for('films.liste', q=filters.q, genre=filters.genre, vu=filters.vu, sort=filters.sort, page=pagination.page - 1) }}">← Précédent</a>
+          <a href="{{ url_for('films.liste', q=filters.q or None, genre=filters.genre or None, vu=filters.vu or None, sort=filters.sort, page=pagination.page - 1, limit=filters.limit or None) }}">← Précédent</a>
         {% endif %}
         <span>Page {{ pagination.page }} / {{ pagination.pages }} ({{ pagination.total }} films)</span>
         {% if pagination.page < pagination.pages %}
-          <a href="{{ url_for('films.liste', q=filters.q, genre=filters.genre, vu=filters.vu, sort=filters.sort, page=pagination.page + 1) }}">Suivant →</a>
+          <a href="{{ url_for('films.liste', q=filters.q or None, genre=filters.genre or None, vu=filters.vu or None, sort=filters.sort, page=pagination.page + 1, limit=filters.limit or None) }}">Suivant →</a>
         {% endif %}
       </nav>
     {% elif pagination %}

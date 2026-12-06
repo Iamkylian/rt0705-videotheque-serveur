@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Recherche TMDB — Vidéothèque RT0705{% endblock %}
+
+{% block content %}
+  <section class="panel">
+    <p class="page-actions">
+      <a class="btn-link" href="{{ url_for('admin_films.nouveau') }}">← Saisie manuelle</a>
+    </p>
+    <h1>Ajouter depuis TMDB</h1>
+    <p class="muted">Étape 1 : recherchez un titre, puis choisissez un résultat pour pré-remplir le formulaire.</p>
+
+    {% if erreurs %}
+      <ul class="errors">
+        {% for erreur in erreurs %}
+          <li>{{ erreur }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+
+    <form method="get" action="{{ url_for('admin_films.tmdb_recherche') }}" class="demo-form filters-form">
+      <label>
+        Titre
+        <input type="text" name="q" value="{{ q }}" required maxlength="200" placeholder="Ex. Inception" />
+      </label>
+      <label>
+        Année (facultatif)
+        <input type="number" name="annee" value="{{ annee }}" min="1888" max="3000" />
+      </label>
+      <button type="submit">Rechercher</button>
+    </form>
+
+    {% if q and not erreurs %}
+      {% if items %}
+        <ul class="film-grid tmdb-results">
+          {% for item in items %}
+            <li class="film-card">
+              <div class="film-card-link tmdb-result-card">
+                {% if item.affiche %}
+                  <img
+                    class="film-poster"
+                    src="{{ item.affiche }}"
+                    alt="Affiche de {{ item.titre }}"
+                    loading="lazy"
+                    width="300"
+                    height="450"
+                  />
+                {% else %}
+                  <div class="film-poster film-poster-fallback" aria-hidden="true">
+                    <span>{{ (item.titre or '?')[:1] }}</span>
+                  </div>
+                {% endif %}
+                <div class="film-card-body">
+                  <h2 class="film-card-title">{{ item.titre }}</h2>
+                  <p class="muted film-card-meta">{{ item.annee or "—" }}</p>
+                  <p>
+                    <a
+                      class="btn-link"
+                      href="{{ url_for('admin_films.nouveau', tmdb_id=item.tmdb_id) }}"
+                    >Utiliser</a>
+                  </p>
+                </div>
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p>Aucun résultat TMDB.</p>
+      {% endif %}
+    {% endif %}
+  </section>
+{% endblock %}

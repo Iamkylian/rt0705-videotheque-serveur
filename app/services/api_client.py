@@ -40,6 +40,23 @@ def _parse_body(response: requests.Response) -> Any:
         raise ApiError("API returned non-JSON body", status_code=response.status_code) from exc
 
 
+def _tls_verify() -> bool | str:
+    """Return requests `verify` value: CA path or True."""
+    ca_file = current_app.config.get("API_CA_FILE") or ""
+    if isinstance(ca_file, str) and ca_file.strip():
+        return ca_file.strip()
+    return True
+
+
+def _tls_client_cert() -> tuple[str, str] | None:
+    """Return requests `cert=(crt, key)` when mTLS files are configured."""
+    crt = current_app.config.get("API_CLIENT_CERT") or ""
+    key = current_app.config.get("API_CLIENT_KEY") or ""
+    if isinstance(crt, str) and isinstance(key, str) and crt.strip() and key.strip():
+        return (crt.strip(), key.strip())
+    return None
+
+
 def request_json(
     method: str,
     path: str,
@@ -57,15 +74,21 @@ def request_json(
     if json_body is not None:
         headers["Content-Type"] = "application/json"
 
+    request_kwargs: dict[str, Any] = {
+        "method": method.upper(),
+        "url": url,
+        "json": json_body,
+        "params": params,
+        "headers": headers,
+        "timeout": timeout,
+        "verify": _tls_verify(),
+    }
+    client_cert = _tls_client_cert()
+    if client_cert is not None:
+        request_kwargs["cert"] = client_cert
+
     try:
-        response = requests.request(
-            method=method.upper(),
-            url=url,
-            json=json_body,
-            params=params,
-            headers=headers,
-            timeout=timeout,
-        )
+        response = requests.request(**request_kwargs)
     except requests.RequestException as exc:
         raise ApiError(f"API unreachable: {exc}") from exc
 
@@ -109,5 +132,17 @@ def patch_json(path: str, json_body: dict[str, Any], *, auth: bool = True) -> An
     return request_json("PATCH", path, json_body=json_body, auth=auth, expected=(200,))
 
 
-def delete_json(path: str, *, auth: bool = True) -> Any:
-    return request_json("DELETE", path, auth=auth, expected=(200, 204))
+def delete_json(
+    path: str,
+    json_body: dict[str, Any] | None = None,
+    *,
+    auth: bool = True,
+    expected: tuple[int, ...] = (200, 204),
+) -> Any:
+    return request_json(
+        "DELETE",
+        path,
+        json_body=json_body,
+        auth=auth,
+        expected=expected,
+    )

@@ -3,45 +3,62 @@
 {% block title %}{{ film.titre }} — Vidéothèque RT0705{% endblock %}
 
 {% block content %}
-  <section class="panel">
+  <section class="panel film-detail">
     <p class="page-actions">
       <a class="btn-link" href="{{ url_for('films.liste') }}">← Catalogue</a>
     </p>
-    <div class="film-hero">
-      <h1>{{ film.titre }}</h1>
-      {% if current_user and current_user.role == 'admin' %}
-        <p class="admin-actions">
-          <a class="btn-link" href="{{ url_for('admin_films.modifier', film_id=film.id) }}">Modifier</a>
-          <form method="post" action="{{ url_for('admin_films.supprimer', film_id=film.id) }}" class="inline-form" onsubmit="return confirm('Supprimer ce film et ses suivis ?');">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
-            <button type="submit" class="danger">Supprimer</button>
-          </form>
-        </p>
-      {% endif %}
+
+    <div
+      class="film-backdrop{% if not film.backdrop_url %} film-backdrop-empty{% endif %}"
+      {% if film.backdrop_url %}style="--film-backdrop: url('{{ film.backdrop_url }}')"{% endif %}
+    >
+      <div class="film-backdrop-inner">
+        {% if film.affiche_url %}
+          <img
+            class="film-detail-poster"
+            src="{{ film.affiche_url }}"
+            alt="Affiche de {{ film.titre }}"
+            width="240"
+            height="360"
+          />
+        {% else %}
+          <div class="film-detail-poster film-poster-fallback" aria-hidden="true">
+            <span>{{ film.titre[:1] }}</span>
+          </div>
+        {% endif %}
+        <div class="film-detail-hero">
+          <h1>{{ film.titre }}</h1>
+          <p class="muted">
+            {{ film.annee }}
+            {% if film.realisateur %} · {{ film.realisateur }}{% endif %}
+            {% if film.duree_minutes %} · {{ film.duree_minutes }} min{% endif %}
+          </p>
+          {% if film.genres %}
+            <p class="film-genres">{{ film.genres | join(" · ") }}</p>
+          {% endif %}
+          <div class="film-detail-actions">
+            {% if film.bande_annonce_youtube %}
+              <a
+                class="btn-link"
+                href="https://www.youtube.com/watch?v={{ film.bande_annonce_youtube }}"
+                target="_blank"
+                rel="noopener noreferrer"
+              >Bande-annonce</a>
+            {% endif %}
+            {% if current_user and current_user.role == 'admin' %}
+              <a class="btn-link" href="{{ url_for('admin_films.modifier', film_id=film.id) }}">Modifier</a>
+              <form method="post" action="{{ url_for('admin_films.supprimer', film_id=film.id) }}" class="inline-form" onsubmit="return confirm('Supprimer ce film et ses suivis ?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+                <button type="submit" class="danger">Supprimer</button>
+              </form>
+            {% endif %}
+          </div>
+        </div>
+      </div>
     </div>
 
-    <dl class="status-list">
-      <div>
-        <dt>Année</dt>
-        <dd>{{ film.annee }}</dd>
-      </div>
-      <div>
-        <dt>Réalisateur</dt>
-        <dd>{{ film.realisateur or "—" }}</dd>
-      </div>
-      <div>
-        <dt>Genres</dt>
-        <dd>{{ (film.genres or []) | join(", ") or "—" }}</dd>
-      </div>
-      <div>
-        <dt>Durée</dt>
-        <dd>{% if film.duree_minutes %}{{ film.duree_minutes }} min{% else %}—{% endif %}</dd>
-      </div>
-      <div>
-        <dt>Synopsis</dt>
-        <dd>{{ film.synopsis or "—" }}</dd>
-      </div>
-    </dl>
+    <h2>Synopsis</h2>
+    <p>{{ film.synopsis or "—" }}</p>
 
     <div class="section-head">
       <h2>Supports</h2>

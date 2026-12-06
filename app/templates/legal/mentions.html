@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Mentions légales — Vidéothèque RT0705{% endblock %}
+
+{% block content %}
+  <section class="panel legal-page">
+    <h1>Mentions légales</h1>
+    <p class="muted">Projet universitaire RT0705 — Master Réseaux et Télécommunications, URCA.</p>
+
+    <h2>Éditeur</h2>
+    <p>
+      Application de démonstration pédagogique « Vidéothèque RT0705 ».
+      Architecture trois tiers : présentation (ce service), API REST, base MongoDB.
+      Aucune exploitation commerciale.
+    </p>
+
+    <h2>Hébergement</h2>
+    <p>
+      Environnement de laboratoire RemoteLabz (VM frontend pédagogique).
+      Les données ne sont pas destinées à un public hors du module.
+    </p>
+
+    <h2>Propriété intellectuelle</h2>
+    <p>
+      Les métadonnées et images de films peuvent provenir de
+      <a href="https://www.themoviedb.org/" rel="noopener noreferrer" target="_blank">TMDB</a>
+      via l’API backend. This product uses the TMDB API but is not endorsed or certified by TMDB.
+      Aucune vidéo n’est hébergée ni lue sur cette plateforme.
+    </p>
+
+    <h2>Contact</h2>
+    <p>Via l’équipe pédagogique du module RT0705 / URCA.</p>
+
+    <p class="muted"><a href="{{ url_for('legal.confidentialite') }}">Politique de confidentialité</a></p>
+  </section>
+{% endblock %}

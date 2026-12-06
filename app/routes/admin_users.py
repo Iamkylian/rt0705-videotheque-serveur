@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from flask import Blueprint, redirect, render_template, request, url_for
+from flask import Blueprint, flash, redirect, render_template, request, url_for
 
 from app.api_errors import handle_api_error
 from app.auth_helpers import admin_required
@@ -58,6 +58,7 @@ def liste():
         utilisateurs=items,
         csrf_token=ensure_csrf_token(),
         erreurs=[],
+        reset_user_id=None,
     )
 
 
@@ -150,7 +151,60 @@ def modifier(user_id: str):
                 utilisateurs=items if isinstance(items, list) else [],
                 csrf_token=ensure_csrf_token(),
                 erreurs=["Impossible de désactiver un compte administrateur."],
+                reset_user_id=None,
             )
         return handle_api_error(exc)
 
     return redirect(url_for("admin_users.liste"), code=303)
+
+
+@admin_users_bp.post("/admin/utilisateurs/<user_id>/mot-de-passe")
+@admin_required
+def reinitialiser_mot_de_passe(user_id: str):
+    bad = _csrf_or_400()
+    if bad:
+        return bad
+
+    nouveau = request.form.get("nouveau_mot_de_passe") or ""
+    confirmation = request.form.get("confirmation") or ""
+    erreurs: list[str] = []
+
+    if len(nouveau) < 12:
+        erreurs.append("Le nouveau mot de passe doit contenir au moins 12 caractères.")
+    if nouveau != confirmation:
+        erreurs.append("La confirmation ne correspond pas au nouveau mot de passe.")
+
+    if not erreurs:
+        try:
+            post_json(
+                f"/api/v1/admin/utilisateurs/{user_id}/mot-de-passe",
+                {"nouveau_mot_de_passe": nouveau},
+                auth=True,
+                expected=(204,),
+            )
+        except ApiError as exc:
+            if exc.status_code in (401, 403, 503) or exc.status_code is None:
+                return handle_api_error(exc)
+            if exc.status_code == 404:
+                erreurs = ["Compte introuvable."]
+            else:
+                erreurs = _format_api_details(exc)
+        else:
+            flash("Mot de passe réinitialisé (sessions révoquées).", "ok")
+            return redirect(url_for("admin_users.liste"), code=303)
+
+    try:
+        data = get_json("/api/v1/admin/utilisateurs", auth=True)
+    except ApiError as exc:
+        return handle_api_error(exc)
+    items = data.get("items") if isinstance(data, dict) else []
+    return (
+        render_template(
+            "admin/utilisateurs.html",
+            utilisateurs=items if isinstance(items, list) else [],
+            csrf_token=ensure_csrf_token(),
+            erreurs=erreurs,
+            reset_user_id=user_id,
+        ),
+        400,
+    )
