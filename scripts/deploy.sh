@@ -2,7 +2,7 @@
 # Deploy web image from GHCR (pull only — authentication is out of scope here).
 # Usage:
 #   ./scripts/deploy.sh <tag>          # full or short SHA, or "latest"
-#   ./scripts/deploy.sh --rollback     # redeploy .previous_tag
+#   ./scripts/deploy.sh --rollback     # redeploy .previous_tag (pinned SHA)
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -97,8 +97,28 @@ assert_version_matches() {
   echo "OK /health version=${actual} (tag ${tag})"
 }
 
+# Full GIT_SHA from the running container (never "latest"; /health only exposes 7 chars).
+resolve_running_git_sha() {
+  local env_line sha
+  env_line="$(
+    docker inspect rt0705-web --format '{{range .Config.Env}}{{println .}}{{end}}' \
+      | grep '^GIT_SHA=' || true
+  )"
+  sha="${env_line#GIT_SHA=}"
+  sha="$(printf '%s' "${sha}" | tr -d '[:space:]')"
+  if [[ -z "${sha}" || "${sha}" == "latest" || "${sha}" == "dev" ]]; then
+    echo "GIT_SHA inutilisable dans rt0705-web (lu: '${sha:-vide}')." >&2
+    exit 1
+  fi
+  printf '%s' "${sha}"
+}
+
 remember_tags() {
   local new_tag="$1"
+  if [[ -z "${new_tag}" || "${new_tag}" == "latest" ]]; then
+    echo "Refus d'écrire « ${new_tag:-vide} » dans .deployed_tag (il faut le SHA réel)." >&2
+    exit 1
+  fi
   if [[ -f "${DEPLOYED_FILE}" ]]; then
     cp -f "${DEPLOYED_FILE}" "${PREVIOUS_FILE}"
   fi
@@ -107,6 +127,7 @@ remember_tags() {
 
 deploy_tag() {
   local tag="$1"
+  local pinned
   validate_tag "${tag}"
   export IMAGE_TAG="${tag}"
   echo "Pull ${IMAGE}:${IMAGE_TAG}"
@@ -117,8 +138,9 @@ deploy_tag() {
   "${COMPOSE[@]}" up -d nginx
   wait_healthy
   assert_version_matches "${tag}"
-  remember_tags "${tag}"
-  echo "Déployé: ${tag} (previous=$(cat "${PREVIOUS_FILE}" 2>/dev/null || echo none))"
+  pinned="$(resolve_running_git_sha)"
+  remember_tags "${pinned}"
+  echo "Déployé: pull=${tag} → .deployed_tag=${pinned} (previous=$(cat "${PREVIOUS_FILE}" 2>/dev/null || echo none))"
 }
 
 rollback() {
@@ -126,10 +148,21 @@ rollback() {
     echo "Aucun .previous_tag — rollback impossible." >&2
     exit 1
   fi
-  local prev
+  local prev current=""
   prev="$(tr -d '[:space:]' < "${PREVIOUS_FILE}")"
   if [[ -z "${prev}" ]]; then
-    echo ".previous_tag vide." >&2
+    echo "Rollback refusé: .previous_tag est vide." >&2
+    exit 1
+  fi
+  if [[ "${prev}" == "latest" ]]; then
+    echo "Rollback refusé: .previous_tag vaut « latest » (étiquette mobile). Redeployez un SHA explicite." >&2
+    exit 1
+  fi
+  if [[ -f "${DEPLOYED_FILE}" ]]; then
+    current="$(tr -d '[:space:]' < "${DEPLOYED_FILE}")"
+  fi
+  if [[ -n "${current}" && "${prev}" == "${current}" ]]; then
+    echo "Rollback refusé: .previous_tag identique à .deployed_tag (${prev})." >&2
     exit 1
   fi
   echo "Rollback → ${prev}"

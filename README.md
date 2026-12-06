@@ -25,7 +25,9 @@ sudo ./scripts/deploy.sh --rollback     # revient à .previous_tag
 
 Le script tire l’image, relance `web` (+ nginx), attend healthy, puis vérifie
 `https://127.0.0.1/health` avec `--cacert certs/lab-ca.crt` (échec TLS = échec du deploy).
-Pas de `docker login` dans le script.
+`.deployed_tag` / `.previous_tag` stockent le **SHA réel** (`GIT_SHA` du conteneur), jamais
+l’étiquette mobile `latest`. `--rollback` refuse si `.previous_tag` est vide, vaut `latest`,
+ou est identique à `.deployed_tag`. Pas de `docker login` dans le script.
 
 ## Développement
 
