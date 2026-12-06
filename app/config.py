@@ -9,13 +9,16 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-_DEFAULT_SESSION_DIR = Path("/tmp/rt0705-flask-sessions")
+# Dedicated app data dir (avoid Bandit B108 on hardcoded /tmp).
+_DEFAULT_SESSION_DIR = Path("/var/lib/rt0705/flask-sessions")
 
 
 class Config:
     SECRET_KEY = os.environ["SECRET_KEY"]
     API_BASE_URL = os.environ.get("API_BASE_URL", "http://10.11.14.76:5000").rstrip("/")
     API_TIMEOUT_SECONDS = float(os.environ.get("API_TIMEOUT_SECONDS", "3"))
+    # Build-time git short SHA (Dockerfile ARG/ENV); truncated to 7 chars for display.
+    GIT_SHA = os.environ.get("GIT_SHA", "dev")
 
     # Server-side browser sessions (cookie stores only a session id).
     SESSION_TYPE = "filesystem"
@@ -25,3 +28,9 @@ class Config:
     SESSION_COOKIE_SAMESITE = "Lax"
     # HTTP over RemoteLabz VPN in the lab; set true only behind HTTPS.
     SESSION_COOKIE_SECURE = os.environ.get("SESSION_COOKIE_SECURE", "0") == "1"
+
+
+def short_version(git_sha: str | None) -> str:
+    """Return the first 7 characters of GIT_SHA for UI /health."""
+    value = (git_sha or "dev").strip() or "dev"
+    return value[:7]

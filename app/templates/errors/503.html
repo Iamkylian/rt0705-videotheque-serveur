@@ -5,10 +5,7 @@
 {% block content %}
   <section class="panel">
     <h1>Service indisponible</h1>
-    <p>L’API backend ne répond pas correctement pour le moment.</p>
-    {% if message %}
-      <p class="muted"><code>{{ message }}</code></p>
-    {% endif %}
+    <p>{{ message or "Service momentanément indisponible" }}</p>
     <p><a href="{{ url_for('index') }}">Réessayer</a></p>
   </section>
 {% endblock %}

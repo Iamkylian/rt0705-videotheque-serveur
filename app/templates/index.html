@@ -1,28 +1,13 @@
 {% extends "base.html" %}
 
-{% block title %}Accueil — Vidéothèque RT0705{% endblock %}
+{% block title %}Statut — Vidéothèque RT0705{% endblock %}
 
 {% block content %}
   <section class="panel">
-    <h1>Statut bootstrap</h1>
-    <p>
-      Page de diagnostic. La navigation métier passe par
-      <a href="{{ url_for('auth.connexion') }}">Connexion</a>
-      puis le catalogue. Les exercices TP restent disponibles ci-dessous.
-    </p>
-
-    <h2>Exercices TP</h2>
-    <ul class="demo-links">
-      <li><a href="{{ url_for('demo.page_simple') }}">1. Page HTML simple</a></li>
-      <li><a href="{{ url_for('demo.formulaire') }}">2. Formulaire HTML traité en Python/Jinja</a></li>
-      <li><a href="{{ url_for('demo.films_json') }}">3. Template Jinja lisant des données JSON</a></li>
-    </ul>
+    <h1>Statut</h1>
+    <p>Vue réservée aux administrateurs. Aucune URL interne n’est affichée ici.</p>
 
     <dl class="status-list">
-      <div>
-        <dt>API_BASE_URL</dt>
-        <dd><code>{{ api_base_url }}</code></dd>
-      </div>
       <div>
         <dt>État API</dt>
         <dd class="status status-{{ api_status }}">{{ api_status }}</dd>

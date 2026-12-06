@@ -156,11 +156,15 @@ def mon_suivi(film_id: str):
                 film = get_json(f"/api/v1/films/{film_id}", auth=True)
             except ApiError as inner:
                 return handle_api_error(inner)
+            api_message = None
+            error = exc.payload.get("error") if isinstance(exc.payload, dict) else None
+            if isinstance(error, dict) and error.get("message"):
+                api_message = str(error["message"])
             return render_template(
                 "films/detail.html",
                 film=film if isinstance(film, dict) else {"id": film_id},
                 mon_suivi={"vu": vu, "note": body.get("note")},
-                erreurs=[str(exc)],
+                erreurs=[api_message or "La requête n'a pas pu être traitée."],
                 admin_erreurs=[],
                 open_support_panel="",
                 csrf_token=ensure_csrf_token(),

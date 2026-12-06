@@ -51,6 +51,9 @@
       {% endwith %}
       {% block content %}{% endblock %}
     </main>
+    <footer class="site-footer">
+      <p class="muted">version {{ app_version }}</p>
+    </footer>
     {% block scripts %}{% endblock %}
   </body>
 </html>

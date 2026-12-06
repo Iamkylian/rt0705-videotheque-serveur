@@ -380,6 +380,17 @@ button[type="submit"]:not(.btn-quiet):not(.danger):hover {
   color: var(--muted);
 }
 
+.site-footer {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 1.25rem 1.25rem 2rem;
+}
+
+.site-footer p {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
 .admin-actions {
   display: flex;
   flex-wrap: wrap;

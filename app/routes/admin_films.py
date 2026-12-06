@@ -30,15 +30,21 @@ def _csrf_or_400():
 
 
 def _format_api_details(exc: ApiError) -> list[str]:
-    messages = [str(exc)]
+    """User-facing validation messages from API payload only (never str(exc))."""
+    messages: list[str] = []
     error = exc.payload.get("error") if isinstance(exc.payload, dict) else None
-    details = error.get("details") if isinstance(error, dict) else None
-    if isinstance(details, list):
-        for item in details:
-            if isinstance(item, dict):
-                field = item.get("field", "")
-                issue = item.get("issue", "")
-                messages.append(f"{field}: {issue}".strip(": "))
+    if isinstance(error, dict):
+        if error.get("message"):
+            messages.append(str(error["message"]))
+        details = error.get("details")
+        if isinstance(details, list):
+            for item in details:
+                if isinstance(item, dict):
+                    field = item.get("field", "")
+                    issue = item.get("issue", "")
+                    messages.append(f"{field}: {issue}".strip(": "))
+    if not messages:
+        messages.append("La requête n'a pas pu être traitée.")
     return messages
 
 
@@ -170,7 +176,10 @@ def _render_film_detail(
         film = get_json(f"/api/v1/films/{film_id}", auth=True)
     except ApiError as exc:
         return handle_api_error(exc)
-    film_dict = film if isinstance(film, dict) else {"id": film_id, "titre": film_id, "supports": []}
+    if isinstance(film, dict):
+        film_dict = film
+    else:
+        film_dict = {"id": film_id, "titre": film_id, "supports": []}
     return render_template(
         "films/detail.html",
         film=film_dict,

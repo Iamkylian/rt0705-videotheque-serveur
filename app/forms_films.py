@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from typing import Any
 
-
 PHYSIC_FORMATS = ["DVD", "Blu-ray", "Blu-ray 4K", "VHS", "Autre"]
 NUMERIC_FORMATS = ["MP4", "MKV", "AVI", "Autre"]
 FORMATS_BY_TYPE = {

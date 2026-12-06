@@ -6,7 +6,6 @@ import secrets
 
 from flask import session
 
-
 _SESSION_KEY = "csrf_token"
 
 

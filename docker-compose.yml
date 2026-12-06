@@ -1,6 +1,10 @@
 services:
   web:
-    build: .
+    build:
+      context: .
+      target: runtime
+      args:
+        GIT_SHA: ${GIT_SHA:-dev}
     container_name: rt0705-web
     restart: unless-stopped
     env_file:
