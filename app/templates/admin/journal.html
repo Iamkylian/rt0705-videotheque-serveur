@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}Journal d’audit — Vidéothèque RT0705{% endblock %}
+
+{% block content %}
+  <section class="panel">
+    <div class="section-head">
+      <h1>Journal d’audit</h1>
+      <p class="row-actions">
+        <a class="btn-quiet" href="{{ url_for('admin.dashboard') }}">Tableau de bord</a>
+      </p>
+    </div>
+    <p class="muted">Événements de sécurité (rétention API ~90 jours). Pas de secrets affichés.</p>
+
+    <form method="get" action="{{ url_for('admin.journal') }}" class="demo-form compact-form">
+      <label>
+        Événement
+        <select name="evenement">
+          <option value="">Tous</option>
+          {% for code in audit_events %}
+            <option value="{{ code }}"{% if filtre_evenement == code %} selected{% endif %}>{{ code }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <button type="submit">Filtrer</button>
+    </form>
+
+    {% if evenements %}
+      <table class="demo-table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Événement</th>
+            <th>Résultat</th>
+            <th>IP</th>
+            <th>Cible</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for ev in evenements %}
+            <tr>
+              <td>{{ ev.date }}</td>
+              <td><code>{{ ev.evenement }}</code></td>
+              <td>{{ ev.resultat }}</td>
+              <td>{{ ev.ip_source or "—" }}</td>
+              <td class="muted">{{ ev.cible or "—" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p>Aucun événement pour ce filtre.</p>
+    {% endif %}
+
+    {% if pagination and pagination.pages > 1 %}
+      <nav class="pagination" aria-label="Pagination du journal">
+        {% if pagination.page > 1 %}
+          <a href="{{ url_for('admin.journal', evenement=filtre_evenement or None, page=pagination.page - 1) }}">← Précédent</a>
+        {% endif %}
+        <span>Page {{ pagination.page }} / {{ pagination.pages }} ({{ pagination.total }})</span>
+        {% if pagination.page < pagination.pages %}
+          <a href="{{ url_for('admin.journal', evenement=filtre_evenement or None, page=pagination.page + 1) }}">Suivant →</a>
+        {% endif %}
+      </nav>
+    {% elif pagination %}
+      <p class="muted">{{ pagination.total }} événement(s)</p>
+    {% endif %}
+  </section>
+{% endblock %}

@@ -47,7 +47,7 @@
             {% endif %}
             {% if current_user and current_user.role == 'admin' %}
               <a class="btn-link" href="{{ url_for('admin_films.modifier', film_id=film.id) }}">Modifier</a>
-              <form method="post" action="{{ url_for('admin_films.supprimer', film_id=film.id) }}" class="inline-form" onsubmit="return confirm('Supprimer ce film et ses suivis ?');">
+              <form method="post" action="{{ url_for('admin_films.supprimer', film_id=film.id) }}" class="inline-form" data-confirm="Supprimer ce film et ses suivis ?">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
                 <button type="submit" class="danger">Supprimer</button>
               </form>
@@ -104,7 +104,7 @@
                       method="post"
                       action="{{ url_for('admin_films.supprimer_support', film_id=film.id, support_id=support.id) }}"
                       class="inline-form"
-                      onsubmit="return confirm('Supprimer ce support ?');"
+                      data-confirm="Supprimer ce support ?"
                     >
                       <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
                       <button type="submit" class="danger">Supprimer</button>

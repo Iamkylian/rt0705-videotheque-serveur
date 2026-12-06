@@ -899,6 +899,26 @@ button.btn-link {
   text-align: right;
 }
 
+.totp-qr {
+  margin: 1rem 0;
+}
+
+.totp-qr img {
+  display: block;
+  background: #fff;
+  padding: 0.75rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+}
+
+.totp-uri {
+  display: block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+  font-size: 0.82rem;
+}
+
 .reset-password {
   margin-top: 0.75rem;
   padding-top: 0.55rem;

@@ -1,0 +1,55 @@
+"""P3-3: nginx TLS proxy config + CSP-friendly templates (no inline JS)."""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_nginx_config_has_tls_headers_and_limit_req():
+    conf = (ROOT / "deploy" / "nginx" / "default.conf").read_text(encoding="utf-8")
+    assert "listen 443 ssl" in conf
+    assert "return 301 https://" in conf
+    assert "Strict-Transport-Security" in conf
+    assert "X-Content-Type-Options" in conf
+    assert "X-Frame-Options" in conf
+    assert "Referrer-Policy" in conf
+    assert "Content-Security-Policy" in conf
+    assert "image.tmdb.org" in conf
+    assert "frame-ancestors 'none'" in conf
+    assert "form-action 'self'" in conf
+    assert "limit_req_zone" in conf
+    assert "rate=5r/m" in conf
+    assert "burst=5" in conf
+    assert "location = /connexion" in conf
+    assert "location ^~ /connexion/totp" in conf
+
+
+def test_compose_publishes_nginx_not_flask():
+    compose = (ROOT / "docker-compose.yml").read_text(encoding="utf-8")
+    assert "rt0705-nginx" in compose
+    assert '"443:443"' in compose
+    assert '"80:80"' in compose
+    assert '"8080:8080"' not in compose
+    assert "flask_sessions" in compose
+
+
+def test_templates_have_no_inline_handlers_or_scripts():
+    base = (ROOT / "app" / "templates" / "base.html").read_text(encoding="utf-8")
+    assert "theme-boot.js" in base
+    assert "confirm.js" in base
+    assert re.search(r"<script(?![^>]*\bsrc=)", base) is None
+
+    for path in (ROOT / "app" / "templates").rglob("*.html"):
+        text = path.read_text(encoding="utf-8")
+        assert "onsubmit=" not in text, path.name
+        assert "onclick=" not in text, path.name
+
+
+def test_session_lifetime_config():
+    from app.config import Config
+
+    assert Config.SESSION_PERMANENT is True
+    assert Config.PERMANENT_SESSION_LIFETIME == 12 * 3600

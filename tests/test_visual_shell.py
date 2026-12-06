@@ -12,6 +12,7 @@ def test_no_google_fonts_in_base_template():
     assert "fonts.googleapis.com" not in base
     assert "fonts.gstatic.com" not in base
     assert "theme.js" in base
+    assert "theme-boot.js" in base
     assert "tmdb-logo.svg" in base
     assert "not endorsed or certified by TMDB" in base
 

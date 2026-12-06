@@ -32,10 +32,12 @@ class Config:
     # Server-side browser sessions (cookie stores only a session id).
     SESSION_TYPE = "filesystem"
     SESSION_FILE_DIR = os.environ.get("SESSION_FILE_DIR", str(_DEFAULT_SESSION_DIR))
-    SESSION_PERMANENT = False
+    # 12 h lifetime (P3-4); permanent flag makes PERMANENT_SESSION_LIFETIME apply.
+    SESSION_PERMANENT = True
+    PERMANENT_SESSION_LIFETIME = int(os.environ.get("PERMANENT_SESSION_LIFETIME", str(12 * 3600)))
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
-    # HTTP over RemoteLabz VPN in the lab; set true only behind HTTPS.
+    # Must be 1 behind nginx HTTPS (P3-3 / P3-4).
     SESSION_COOKIE_SECURE = os.environ.get("SESSION_COOKIE_SECURE", "0") == "1"
 
 

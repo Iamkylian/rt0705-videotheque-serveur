@@ -48,7 +48,7 @@
                   action="{{ url_for('admin_users.modifier', user_id=user.id) }}"
                   class="demo-form compact-form"
                   {% if user.role != 'admin' and user.actif %}
-                  onsubmit="if (this.actif && this.actif.value === 'false') { return confirm('Désactiver ce compte ?'); }"
+                  data-confirm="Désactiver ce compte ?"
                   {% endif %}
                 >
                   <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />

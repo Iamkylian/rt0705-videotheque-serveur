@@ -1,11 +1,11 @@
-"""Admin dashboard: aggregated stats, catalogue export."""
+"""Admin dashboard: aggregated stats, catalogue export, audit journal."""
 
 from __future__ import annotations
 
 import json
 from typing import Any
 
-from flask import Blueprint, Response, render_template, url_for
+from flask import Blueprint, Response, render_template, request, url_for
 
 from app.api_errors import handle_api_error
 from app.auth_helpers import admin_required
@@ -13,6 +13,19 @@ from app.csrf import ensure_csrf_token
 from app.services.api_client import ApiError, get_json
 
 admin_bp = Blueprint("admin", __name__)
+
+AUDIT_EVENTS = (
+    "login_success",
+    "login_failure",
+    "logout",
+    "totp_failure",
+    "password_change",
+    "user_create",
+    "user_update",
+    "user_deactivate",
+    "film_create",
+    "film_delete",
+)
 
 
 def _bar_rows(mapping: Any) -> list[dict[str, Any]]:
@@ -79,4 +92,39 @@ def export_films():
         headers={
             "Content-Disposition": 'attachment; filename="rt0705-catalogue-films.json"',
         },
+    )
+
+
+@admin_bp.get("/admin/journal")
+@admin_required
+def journal():
+    evenement = (request.args.get("evenement") or "").strip()
+    if evenement and evenement not in AUDIT_EVENTS:
+        evenement = ""
+    try:
+        page = max(1, int(request.args.get("page") or 1))
+    except (TypeError, ValueError):
+        page = 1
+
+    params: dict[str, Any] = {"page": page}
+    if evenement:
+        params["evenement"] = evenement
+
+    try:
+        payload = get_json("/api/v1/admin/journal", auth=True, params=params)
+    except ApiError as exc:
+        return handle_api_error(exc)
+
+    items = payload.get("items") if isinstance(payload, dict) else None
+    pagination = payload.get("pagination") if isinstance(payload, dict) else None
+    if not isinstance(items, list) or not isinstance(pagination, dict):
+        return render_template("errors/503.html", message="Réponse API inattendue"), 503
+
+    return render_template(
+        "admin/journal.html",
+        evenements=items,
+        pagination=pagination,
+        filtre_evenement=evenement,
+        audit_events=AUDIT_EVENTS,
+        csrf_token=ensure_csrf_token(),
     )

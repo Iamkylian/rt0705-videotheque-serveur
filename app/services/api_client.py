@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 import requests
-from flask import current_app, session
+from flask import current_app, has_request_context, request, session
 
 
 class ApiError(Exception):
@@ -22,12 +22,28 @@ class ApiError(Exception):
         self.payload = payload or {}
 
 
+def browser_client_ip() -> str | None:
+    """Best-effort browser IP for audit forwarding (never log secrets)."""
+    if not has_request_context():
+        return None
+    forwarded = (request.headers.get("X-Forwarded-For") or "").strip()
+    if forwarded:
+        first = forwarded.split(",")[0].strip()
+        if first:
+            return first
+    remote = (request.remote_addr or "").strip()
+    return remote or None
+
+
 def _headers(auth: bool) -> dict[str, str]:
     headers = {"Accept": "application/json"}
     if auth:
         token = session.get("access_token")
         if token:
             headers["Authorization"] = f"Bearer {token}"
+    client_ip = browser_client_ip()
+    if client_ip:
+        headers["X-Forwarded-For"] = client_ip
     return headers
 
 

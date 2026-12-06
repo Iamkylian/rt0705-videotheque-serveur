@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}TOTP — Vidéothèque RT0705{% endblock %}
+
+{% block content %}
+  <section class="panel">
+    <div class="section-head">
+      <h1>Authentification TOTP</h1>
+      <p class="row-actions">
+        <a class="btn-quiet" href="{{ url_for('espace.index', onglet='compte') }}">Retour au compte</a>
+      </p>
+    </div>
+    <p class="muted">Réservé aux administrateurs. Scannez le QR puis confirmez avec un code à 6 chiffres.</p>
+
+    {% if totp_actif and etape == 'intro' %}
+      <p>Le TOTP est déjà actif sur ce compte. Vous pouvez régénérer un enrôlement si l’API le permet.</p>
+    {% endif %}
+
+    {% if erreurs %}
+      <ul class="errors">
+        {% for erreur in erreurs %}
+          <li>{{ erreur }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+
+    {% if etape == 'intro' %}
+      <form method="post" action="{{ url_for('espace.totp_enrolement') }}" class="demo-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <input type="hidden" name="action" value="demarrer" />
+        <button type="submit">Démarrer l’enrôlement</button>
+      </form>
+    {% else %}
+      <h2>Scanner le QR code</h2>
+      {% if qr_data_uri %}
+        <p class="totp-qr">
+          <img src="{{ qr_data_uri }}" alt="QR code TOTP" width="220" height="220" />
+        </p>
+      {% endif %}
+      {% if otpauth_uri %}
+        <p class="muted">URI manuelle (si le scan échoue) :</p>
+        <p><code class="totp-uri">{{ otpauth_uri }}</code></p>
+      {% endif %}
+
+      <h2>Confirmer avec un code</h2>
+      <form method="post" action="{{ url_for('espace.totp_enrolement') }}" class="demo-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <input type="hidden" name="action" value="activer" />
+        <label>
+          Code à 6 chiffres
+          <input
+            type="text"
+            name="code"
+            inputmode="numeric"
+            pattern="[0-9]{6}"
+            maxlength="6"
+            minlength="6"
+            required
+            autocomplete="one-time-code"
+          />
+        </label>
+        <button type="submit">Activer le TOTP</button>
+      </form>
+    {% endif %}
+  </section>
+{% endblock %}

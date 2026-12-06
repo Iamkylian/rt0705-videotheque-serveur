@@ -100,6 +100,15 @@
       <p class="muted">Télécharge un JSON contenant le profil (sans secret) et les suivis.</p>
       <p><a class="btn-link" href="{{ url_for('espace.export_rgpd') }}">Télécharger l’export</a></p>
 
+      {% if current_user.role == 'admin' %}
+        <h3>Authentification TOTP</h3>
+        <p class="muted">
+          {% if current_user.totp_actif %}TOTP actif.{% else %}TOTP non encore activé.{% endif %}
+          Enrôlement via QR code SVG fourni par l’API.
+        </p>
+        <p><a class="btn-link" href="{{ url_for('espace.totp_enrolement') }}">Configurer le TOTP</a></p>
+      {% endif %}
+
       <h3>Changer le mot de passe</h3>
       <form method="post" action="{{ url_for('espace.changer_mot_de_passe') }}" class="demo-form">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
@@ -120,7 +129,7 @@
 
       <h3>Supprimer mon compte</h3>
       <p class="muted">Action irréversible. Tapez <code>SUPPRIMER</code> puis votre mot de passe.</p>
-      <form method="post" action="{{ url_for('espace.supprimer_compte') }}" class="demo-form" onsubmit="return confirm('Confirmer la suppression définitive du compte ?');">
+      <form method="post" action="{{ url_for('espace.supprimer_compte') }}" class="demo-form" data-confirm="Confirmer la suppression définitive du compte ?">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
         <label>
           Confirmation

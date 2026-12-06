@@ -4,16 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{% block title %}Vidéothèque RT0705{% endblock %}</title>
-    <script>
-      (function () {
-        try {
-          var stored = localStorage.getItem("rt0705-theme");
-          if (stored === "light" || stored === "dark") {
-            document.documentElement.setAttribute("data-theme", stored);
-          }
-        } catch (e) {}
-      })();
-    </script>
+    <script src="{{ url_for('static', filename='js/theme-boot.js') }}"></script>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
   </head>
   <body>
@@ -38,6 +29,7 @@
           <a href="{{ url_for('espace.index') }}">Mon espace</a>
           {% if current_user.role == 'admin' %}
             <a href="{{ url_for('admin.dashboard') }}">Admin</a>
+            <a href="{{ url_for('admin.journal') }}">Journal</a>
             <a href="{{ url_for('admin_films.tmdb_recherche') }}">Nouveau film</a>
             <a href="{{ url_for('admin_users.liste') }}">Utilisateurs</a>
           {% endif %}
@@ -95,6 +87,7 @@
       </div>
     </footer>
     <script src="{{ url_for('static', filename='js/theme.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/confirm.js') }}" defer></script>
     {% block scripts %}{% endblock %}
   </body>
 </html>

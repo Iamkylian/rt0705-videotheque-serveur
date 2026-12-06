@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}Code TOTP — Vidéothèque RT0705{% endblock %}
+
+{% block content %}
+  <section class="panel">
+    <h1>Vérification en deux étapes</h1>
+    <p>Entrez le code à 6 chiffres de votre application d’authentification.</p>
+
+    {% if erreurs %}
+      <ul class="errors">
+        {% for erreur in erreurs %}
+          <li>{{ erreur }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+
+    <form method="post" action="{{ url_for('auth.totp') }}" class="demo-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+      <label>
+        Code TOTP
+        <input
+          type="text"
+          name="code"
+          inputmode="numeric"
+          pattern="[0-9]{6}"
+          maxlength="6"
+          minlength="6"
+          required
+          autocomplete="one-time-code"
+        />
+      </label>
+      <button type="submit">Valider</button>
+    </form>
+
+    <form method="post" action="{{ url_for('auth.totp_annuler') }}" class="demo-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+      <button type="submit" class="btn-quiet">Annuler et revenir à la connexion</button>
+    </form>
+  </section>
+{% endblock %}

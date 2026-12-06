@@ -1,0 +1,9 @@
+# Inserted into /etc/ufw/after.rules by apply-frontend-firewall.sh
+# Placeholder __VPN_CIDR__ is replaced at apply time.
+*filter
+:DOCKER-USER - [0:0]
+-A DOCKER-USER -m conntrack --ctstate RELATED,ESTABLISHED -j RETURN
+-A DOCKER-USER -s __VPN_CIDR__ -p tcp -m multiport --dports 80,443 -j RETURN
+-A DOCKER-USER -p tcp -m multiport --dports 80,443 -j DROP
+-A DOCKER-USER -j RETURN
+COMMIT

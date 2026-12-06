@@ -14,6 +14,7 @@ def login_session(client, *, role: str = "user", token: str = "test-token") -> N
             "nom_affiche": role.title(),
             "role": role,
             "actif": True,
+            "totp_actif": False,
         }
         sess["csrf_token"] = "csrf-test-token"
 
