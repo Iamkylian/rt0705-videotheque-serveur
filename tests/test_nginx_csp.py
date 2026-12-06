@@ -11,6 +11,10 @@ ROOT = Path(__file__).resolve().parents[1]
 def test_nginx_config_has_tls_headers_and_limit_req():
     conf = (ROOT / "deploy" / "nginx" / "default.conf").read_text(encoding="utf-8")
     assert "listen 443 ssl" in conf
+    assert "ssl_certificate     /etc/nginx/certs/web.crt;" in conf
+    assert "ssl_certificate_key /etc/nginx/certs/web.key;" in conf
+    assert "frontend.crt" not in conf
+    assert "frontend.key" not in conf
     assert "return 301 https://" in conf
     assert "Strict-Transport-Security" in conf
     assert "X-Content-Type-Options" in conf
