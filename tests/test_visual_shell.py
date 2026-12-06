@@ -13,8 +13,11 @@ def test_no_google_fonts_in_base_template():
     assert "fonts.gstatic.com" not in base
     assert "theme.js" in base
     assert "theme-boot.js" in base
-    assert "tmdb-logo.svg" in base
+    assert "tmdb-logo-official.svg" in base
+    assert 'alt="TMDB"' in base
     assert "not endorsed or certified by TMDB" in base
+    assert not (ROOT / "app" / "static" / "img" / "tmdb-logo.svg").exists()
+    assert (ROOT / "app" / "static" / "img" / "tmdb-logo-official.svg").is_file()
 
 
 def test_local_woff2_fonts_are_present():

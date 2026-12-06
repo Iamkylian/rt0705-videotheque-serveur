@@ -525,8 +525,9 @@ button[type="submit"]:not(.btn-quiet):not(.danger):hover {
 
 .tmdb-logo {
   display: block;
-  width: 40px;
-  height: 40px;
+  width: auto;
+  height: 22px;
+  opacity: 0.85;
 }
 
 .admin-actions {
