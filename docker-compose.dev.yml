@@ -1,6 +1,6 @@
 # Development override: build locally + live-edit Flask code (TP requirement).
 # Usage:
-#   GIT_SHA=$(git rev-parse --short HEAD) sudo -E docker compose -f docker-compose.dev.yml up -d --build
+#   sudo GIT_SHA=$(git rev-parse HEAD) docker compose -f docker-compose.dev.yml up -d --build
 services:
   web:
     build:

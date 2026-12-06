@@ -30,7 +30,10 @@ def test_deploy_script_pulls_and_checks_health_version():
     assert "https://127.0.0.1/health" in script
     assert "pull web" in script
     assert "version" in script
-    assert "-k" in script or "fsSk" in script
+    assert "--cacert" in script
+    assert "-k" not in script
+    assert "fsSk" not in script
+    assert "insecure" not in script.lower()
 
 
 def test_short_version_is_seven_chars_for_full_sha():
