@@ -3,6 +3,9 @@
 .env.local
 .env.*.local
 *.pem
+*.key
+*.crt
+certs/
 
 # Python
 __pycache__/
