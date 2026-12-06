@@ -21,7 +21,7 @@
       <li><strong>Compte</strong> : adresse e-mail, nom affiché, rôle (<code>user</code> / <code>admin</code>), statut actif.</li>
       <li><strong>Authentification</strong> : mot de passe stocké côté API sous forme de hash (jamais en clair) ; jeton de session côté serveur de présentation.</li>
       <li><strong>Suivi personnel</strong> : films marqués « vu », notes (1–5) — données privées au compte.</li>
-      <li><strong>Journal d’audit</strong> (administration) : événements de sécurité (connexion, déconnexion, modifications de compte, etc.), sans secret.</li>
+      <li><strong>Journal d’audit</strong> (administration) : traçabilité des accès et des actions d'administration (connexion, déconnexion, modifications de compte, etc.), sans secret.</li>
       <li><strong>Technique</strong> : cookie de session HTTP-only ; éventuelle adresse IP transmise à l’API pour le journal (<code>X-Forwarded-For</code>).</li>
     </ul>
     <p>Les clés API (TMDB) et certificats restent côté serveurs ; ils ne sont jamais exposés au navigateur.</p>
@@ -31,7 +31,7 @@
       <li>Authentifier les utilisateurs et gérer les sessions.</li>
       <li>Afficher le catalogue partagé et le suivi personnel privé.</li>
       <li>Administrer les comptes et le catalogue (rôle admin).</li>
-      <li>Assurer la sécurité (journal d’audit, révocation de sessions).</li>
+      <li>Assurer la traçabilité des accès et des actions d'administration (journal d’audit) et la révocation de sessions.</li>
     </ul>
     <p>Base légale : mission pédagogique / intérêt légitime du laboratoire d’enseignement.</p>
 
