@@ -34,6 +34,10 @@ def test_compose_publishes_nginx_not_flask():
     assert '"80:80"' in compose
     assert '"8080:8080"' not in compose
     assert "flask_sessions" in compose
+    assert "ghcr.io/iamkylian/rt0705-videotheque-serveur" in compose
+    assert "IMAGE_TAG" in compose
+    assert "build:" not in compose
+    assert "./app:/app/app" not in compose
 
 
 def test_templates_have_no_inline_handlers_or_scripts():

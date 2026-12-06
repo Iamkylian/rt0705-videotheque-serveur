@@ -1,10 +1,6 @@
 services:
   web:
-    build:
-      context: .
-      target: runtime
-      args:
-        GIT_SHA: ${GIT_SHA:-dev}
+    image: ghcr.io/iamkylian/rt0705-videotheque-serveur:${IMAGE_TAG:-latest}
     container_name: rt0705-web
     restart: unless-stopped
     env_file:
@@ -12,8 +8,6 @@ services:
     expose:
       - "8080"
     volumes:
-      # TP requirement: Flask code shared with the host for live edits.
-      - ./app:/app/app
       # Lab CA (and optional client certs) — read-only, never bake secrets into the image.
       - ./certs:/app/certs:ro
       # Server-side sessions (named volume, P3-4).

@@ -19,8 +19,11 @@ COPY app ./app
 COPY tests ./tests
 COPY pyproject.toml ./pyproject.toml
 COPY docker-compose.yml ./docker-compose.yml
+COPY docker-compose.dev.yml ./docker-compose.dev.yml
 COPY deploy ./deploy
-# deploy/ includes nginx + firewall scripts exercised by unit tests
+COPY scripts ./scripts
+COPY .gitignore ./.gitignore
+# deploy/ + scripts/ + .gitignore exercised by unit tests
 
 # Secrets are injected at run time (not baked into the image layers).
 CMD ["sh", "-c", "export SECRET_KEY=test-only-not-for-production API_BASE_URL=http://127.0.0.1:9 SESSION_FILE_DIR=/tmp/rt0705-flask-sessions-test && ruff check app tests && pytest -q"]

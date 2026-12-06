@@ -41,5 +41,9 @@ htmlcov/
 dump/
 backups/
 
+# Deploy state (local only)
+.deployed_tag
+.previous_tag
+
 # Local tracking journal (never commit)
 docs/JOURNAL.md
