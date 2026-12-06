@@ -47,3 +47,7 @@ backups/
 
 # Local tracking journal (never commit)
 docs/JOURNAL.md
+
+# Local report docs (never push)
+CONCEPTION_V2.md
+docs/SECURITE.md
