@@ -1,0 +1,2 @@
+# Fuite connue : clé retirée du suivi Git, certificat révoqué par CRL (voir journal).
+b850ffc61d2bff08c774ce51177dd2fef2c59ffd:certs/frontend.key:private-key:1
