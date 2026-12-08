@@ -9,82 +9,130 @@
     {% block head %}{% endblock %}
   </head>
   <body>
+    <a class="skip-link" href="#contenu">Aller au contenu</a>
+    {% set ep = request.endpoint or '' %}
+    {% set role_label = 'Administrateur' if current_user and current_user.role == 'admin' else 'Utilisateur' %}
+    {% set show_admin_subnav = is_authenticated and current_user.role == 'admin' and (
+      ep.startswith('admin') or ep.startswith('api_docs') or ep == 'statut'
+    ) %}
     <header class="site-header">
-      <div class="header-top">
-        <div>
-          <p class="brand"><a href="{{ url_for('index') }}">RT0705 — Vidéothèque</a></p>
-          <p class="tagline">Catalogue partagé · suivi personnel</p>
+      <div class="header-inner">
+        <div class="header-bar">
+          <p class="brand">
+            <a href="{{ url_for('index') if is_authenticated else url_for('auth.connexion') }}">Vidéothèque</a>
+          </p>
+          <div class="header-tools">
+            <button
+              type="button"
+              id="theme-toggle"
+              class="theme-toggle"
+              aria-pressed="true"
+              aria-label="Passer au thème clair"
+            >
+              <span class="theme-toggle-icon" aria-hidden="true">◐</span>
+            </button>
+            {% if is_authenticated %}
+              <details class="account-menu">
+                <summary class="account-menu-summary">
+                  <span class="account-menu-name">{{ current_user.nom_affiche }}</span>
+                  <span class="account-menu-role">{{ role_label }}</span>
+                </summary>
+                <div class="account-menu-panel">
+                  <a class="btn btn-ghost" href="{{ url_for('espace.index') }}">Mon compte</a>
+                </div>
+              </details>
+              <form method="post" action="{{ url_for('auth.deconnexion') }}" class="header-logout">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+                <button type="submit" class="btn btn-secondary">Déconnexion</button>
+              </form>
+            {% else %}
+              <a class="btn btn-secondary" href="{{ url_for('auth.connexion') }}">Connexion</a>
+            {% endif %}
+          </div>
         </div>
-        <button
-          type="button"
-          id="theme-toggle"
-          class="theme-toggle"
-          aria-pressed="true"
-        >
-          Thème clair
-        </button>
-      </div>
-      <nav class="site-nav" aria-label="Navigation principale">
-        {% if is_authenticated %}
-          <a href="{{ url_for('films.liste') }}">Films</a>
-          <a href="{{ url_for('espace.index') }}">Mon espace</a>
-          {% if current_user.role == 'admin' %}
-            <a href="{{ url_for('admin.dashboard') }}">Admin</a>
-            <a href="{{ url_for('admin.journal') }}">Journal</a>
-            <a href="{{ url_for('admin_films.tmdb_recherche') }}">Nouveau film</a>
-            <a href="{{ url_for('admin_users.liste') }}">Utilisateurs</a>
-            <a class="nav-secondary" href="{{ url_for('statut') }}">Statut</a>
+        <nav class="site-nav" aria-label="Navigation principale">
+          {% if is_authenticated %}
+            <a
+              href="{{ url_for('films.liste') }}"
+              {% if ep.startswith('films.') %}aria-current="page"{% endif %}
+            >Catalogue</a>
+            <a
+              href="{{ url_for('espace.index') }}"
+              {% if ep.startswith('espace.') %}aria-current="page"{% endif %}
+            >Mon espace</a>
+            {% if current_user.role == 'admin' %}
+              <a
+                href="{{ url_for('admin.dashboard') }}"
+                {% if show_admin_subnav %}aria-current="page"{% endif %}
+              >Administration</a>
+            {% endif %}
+          {% else %}
+            <a
+              href="{{ url_for('auth.connexion') }}"
+              {% if ep.startswith('auth.') %}aria-current="page"{% endif %}
+            >Connexion</a>
+            <a
+              href="{{ url_for('demo.index') }}"
+              {% if ep.startswith('demo.') %}aria-current="page"{% endif %}
+            >Exercices du TP</a>
           {% endif %}
-          <span class="nav-user">{{ current_user.nom_affiche }} · {{ current_user.role }}</span>
-          <form method="post" action="{{ url_for('auth.deconnexion') }}" class="nav-logout">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
-            <button type="submit">Déconnexion</button>
-          </form>
-        {% else %}
-          <a href="{{ url_for('auth.connexion') }}">Connexion</a>
-        {% endif %}
-        <a class="nav-secondary" href="{{ url_for('demo.page_simple') }}">Démos TP</a>
-      </nav>
+        </nav>
+      </div>
     </header>
-    <main class="site-main">
-      {% with messages = get_flashed_messages(with_categories=true) %}
-        {% if messages %}
-          <ul class="errors">
-            {% for category, message in messages %}
-              <li>{{ message }}</li>
-            {% endfor %}
-          </ul>
-        {% endif %}
-      {% endwith %}
-      {% block content %}{% endblock %}
+    {% if show_admin_subnav %}
+      {% include "partials/admin_subnav.html" %}
+    {% endif %}
+    <main id="contenu" class="site-main">
+      <div class="content-inner">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <ul class="flash-list">
+              {% for category, message in messages %}
+                {% if category == 'ok' %}
+                  <li class="alert alert-success" role="status">{{ message }}</li>
+                {% elif category == 'error' %}
+                  <li class="alert alert-error" role="alert">{{ message }}</li>
+                {% else %}
+                  <li class="alert" role="status">{{ message }}</li>
+                {% endif %}
+              {% endfor %}
+            </ul>
+          {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+      </div>
     </main>
     <footer class="site-footer">
-      <div class="footer-meta">
-        <p class="muted">version {{ app_version }}</p>
-        <p class="footer-links">
-          <a href="{{ url_for('legal.mentions_legales') }}">Mentions légales</a>
-          <span aria-hidden="true">·</span>
-          <a href="{{ url_for('legal.confidentialite') }}">Confidentialité</a>
-        </p>
-      </div>
-      <div class="tmdb-attribution">
-        <a
-          href="https://www.themoviedb.org/"
-          rel="noopener noreferrer"
-          target="_blank"
-          class="tmdb-logo-link"
-        >
-          <img
-            src="{{ url_for('static', filename='img/tmdb-logo-official.svg') }}"
-            alt="TMDB"
-            width="64"
-            height="24"
-            class="tmdb-logo"
-          />
-        </a>
-        <p class="muted">
-          This product uses the TMDB API but is not endorsed or certified by TMDB.
-        </p>
+      <div class="footer-inner">
+        <div class="footer-meta">
+          <p class="muted">RT0705 — version {{ app_version }}</p>
+          <p class="footer-links">
+            <a href="{{ url_for('demo.index') }}">Exercices du TP</a>
+            <span aria-hidden="true">·</span>
+            <a href="{{ url_for('legal.mentions_legales') }}">Mentions légales</a>
+            <span aria-hidden="true">·</span>
+            <a href="{{ url_for('legal.confidentialite') }}">Confidentialité</a>
+          </p>
+        </div>
+        <div class="tmdb-attribution">
+          <a
+            href="https://www.themoviedb.org/"
+            rel="noopener noreferrer"
+            target="_blank"
+            class="tmdb-logo-link"
+          >
+            <img
+              src="{{ url_for('static', filename='img/tmdb-logo-official.svg') }}"
+              alt="TMDB"
+              width="64"
+              height="24"
+              class="tmdb-logo"
+            />
+          </a>
+          <p class="muted">
+            This product uses the TMDB API but is not endorsed or certified by TMDB.
+          </p>
+        </div>
       </div>
     </footer>
     <script src="{{ url_for('static', filename='js/theme.js') }}" defer></script>

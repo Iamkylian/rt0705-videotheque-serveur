@@ -1,0 +1,30 @@
+{# Admin secondary navigation — native links only, no JS. #}
+{% set ep = request.endpoint or '' %}
+<nav class="admin-subnav" aria-label="Sous-navigation administration">
+  <div class="admin-subnav-inner">
+    <a
+      href="{{ url_for('admin.dashboard') }}"
+      {% if ep == 'admin.dashboard' %}aria-current="page"{% endif %}
+    >Tableau de bord</a>
+    <a
+      href="{{ url_for('admin_films.tmdb_recherche') }}"
+      {% if ep.startswith('admin_films.') %}aria-current="page"{% endif %}
+    >Ajouter un film</a>
+    <a
+      href="{{ url_for('admin_users.liste') }}"
+      {% if ep.startswith('admin_users.') %}aria-current="page"{% endif %}
+    >Comptes</a>
+    <a
+      href="{{ url_for('admin.journal') }}"
+      {% if ep == 'admin.journal' %}aria-current="page"{% endif %}
+    >Journal d’audit</a>
+    <a
+      href="{{ url_for('api_docs.page') }}"
+      {% if ep.startswith('api_docs.') %}aria-current="page"{% endif %}
+    >Documentation API</a>
+    <a
+      href="{{ url_for('statut') }}"
+      {% if ep == 'statut' %}aria-current="page"{% endif %}
+    >Statut</a>
+  </div>
+</nav>

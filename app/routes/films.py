@@ -23,6 +23,23 @@ ALLOWED_SORTS = {
 }
 
 
+def _genres_from_films(items: list[Any]) -> list[str]:
+    """Collect unique genres from the current catalogue payload (no extra API call)."""
+    found: set[str] = set()
+    for film in items:
+        if not isinstance(film, dict):
+            continue
+        genres = film.get("genres")
+        if not isinstance(genres, list):
+            continue
+        for genre in genres:
+            if isinstance(genre, str):
+                label = genre.strip()
+                if label:
+                    found.add(label)
+    return sorted(found, key=str.casefold)
+
+
 def _list_params_from_request() -> dict[str, Any]:
     params: dict[str, Any] = {}
     q = (request.args.get("q") or "").strip()
@@ -67,10 +84,16 @@ def liste():
     if not isinstance(items, list) or not isinstance(pagination, dict):
         return render_template("errors/503.html", message="Réponse API inattendue"), 503
 
+    genres = _genres_from_films(items)
+    active_genre = (params.get("genre") or "").strip()
+    if active_genre and active_genre not in genres:
+        genres = sorted([*genres, active_genre], key=str.casefold)
+
     return render_template(
         "films/liste.html",
         films=items,
         pagination=pagination,
+        genres=genres,
         filters={
             "q": params.get("q", ""),
             "genre": params.get("genre", ""),

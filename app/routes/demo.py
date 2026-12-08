@@ -12,6 +12,12 @@ demo_bp = Blueprint("demo", __name__, url_prefix="/demo")
 _FILMS_JSON = Path(__file__).resolve().parent.parent / "data" / "films_demo.json"
 
 
+@demo_bp.get("/")
+def index():
+    """Index of the three pedagogical demo pages from the subject."""
+    return render_template("demo/index.html")
+
+
 @demo_bp.get("/page-simple")
 def page_simple():
     """Subject check: simple HTML page rendered by Jinja2."""

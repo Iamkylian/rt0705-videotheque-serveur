@@ -13,6 +13,8 @@ services:
     restart: unless-stopped
     env_file:
       - .env
+    environment:
+      TEMPLATES_AUTO_RELOAD: "1"
     expose:
       - "8080"
     volumes:

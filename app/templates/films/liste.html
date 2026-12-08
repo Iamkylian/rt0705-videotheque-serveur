@@ -15,15 +15,38 @@
     </div>
     <p>Films partagés. Le suivi <code>vu</code> / note est personnel à votre compte.</p>
 
-    <form method="get" action="{{ url_for('films.liste') }}" class="demo-form filters-form">
+    <form
+      method="get"
+      action="{{ url_for('films.liste') }}"
+      class="demo-form filters-form"
+      data-filters-autosubmit
+    >
       <label>
         Recherche
-        <input type="text" name="q" value="{{ filters.q }}" maxlength="100" placeholder="Titre, réalisateur…" />
+        <input
+          type="text"
+          name="q"
+          value="{{ filters.q }}"
+          maxlength="100"
+          placeholder="Rechercher un titre, un réalisateur…"
+        />
       </label>
       <label>
         Genre
-        <input type="text" name="genre" value="{{ filters.genre }}" placeholder="ex. Science-fiction" />
+        <input
+          type="text"
+          name="genre"
+          value="{{ filters.genre }}"
+          list="genres-catalogue"
+          placeholder="Genre"
+          autocomplete="off"
+        />
       </label>
+      <datalist id="genres-catalogue">
+        {% for genre in genres %}
+          <option value="{{ genre }}"></option>
+        {% endfor %}
+      </datalist>
       <label>
         Vu
         <select name="vu">
@@ -45,7 +68,7 @@
       {% if filters.limit %}
         <input type="hidden" name="limit" value="{{ filters.limit }}" />
       {% endif %}
-      <button type="submit">Filtrer</button>
+      <button type="submit" class="btn btn-primary">Filtrer</button>
     </form>
 
     {% if films %}
@@ -108,4 +131,8 @@
       <p class="muted">{{ pagination.total }} film(s)</p>
     {% endif %}
   </section>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/filters-autosubmit.js') }}" defer></script>
 {% endblock %}

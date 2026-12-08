@@ -37,10 +37,30 @@ def test_connexion_page_exposes_theme_and_footer(client):
     body = response.get_data(as_text=True)
     assert 'data-theme="' in body
     assert "theme-toggle" in body
+    assert "Passer au thème" in body
+    assert "header-tools" in body
+    assert "skip-link" in body
+    assert "Aller au contenu" in body
+    assert "Exercices du TP" in body
     assert "Mentions légales" in body
     assert "Confidentialité" in body
     assert "not endorsed or certified by TMDB" in body
     assert "fonts.googleapis.com" not in body
+    assert "RT0705 — Vidéothèque" not in body
+    assert ">Vidéothèque<" in body
+
+
+def test_layout_shell_is_full_width():
+    css = (ROOT / "app" / "static" / "css" / "style.css").read_text(encoding="utf-8")
+    assert "width: min(960px" not in css
+    assert ".site-header" in css
+    assert "width: 100%" in css
+    assert ".header-tools" in css
+    base = (ROOT / "app" / "templates" / "base.html").read_text(encoding="utf-8")
+    assert "header-tools" in base
+    assert 'aria-current="page"' in base
+    assert "account-menu" in base
+    assert "admin_subnav.html" in base
 
 
 def test_legal_pages_are_public(client):

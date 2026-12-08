@@ -41,6 +41,8 @@ class Config:
     SESSION_COOKIE_SAMESITE = "Lax"
     # Must be 1 behind nginx HTTPS (P3-3 / P3-4).
     SESSION_COOKIE_SECURE = os.environ.get("SESSION_COOKIE_SECURE", "0") == "1"
+    # Compose.dev bind-mounts ./app; reload Jinja when templates change on disk.
+    TEMPLATES_AUTO_RELOAD = os.environ.get("TEMPLATES_AUTO_RELOAD", "0") == "1"
 
 
 def short_version(git_sha: str | None) -> str:

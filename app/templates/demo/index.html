@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}Exercices du TP — Vidéothèque RT0705{% endblock %}
+
+{% block content %}
+  <section class="panel reading">
+    <h1>Exercices du TP</h1>
+    <p>
+      Trois pages pédagogiques demandées par le sujet, avant le site complet.
+    </p>
+    <ul class="demo-links">
+      <li>
+        <a href="{{ url_for('demo.page_simple') }}">Page HTML simple</a>
+        — page générée par un template Jinja2 côté serveur.
+      </li>
+      <li>
+        <a href="{{ url_for('demo.formulaire') }}">Formulaire HTML</a>
+        — envoi POST traité en Python, puis rendu Jinja du résultat.
+      </li>
+      <li>
+        <a href="{{ url_for('demo.films_json') }}">Lecture JSON</a>
+        — template Jinja alimenté par un fichier JSON local.
+      </li>
+    </ul>
+  </section>
+{% endblock %}

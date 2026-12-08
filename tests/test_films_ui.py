@@ -18,6 +18,7 @@ def test_catalogue_renders_poster_grid_and_keeps_filters(client, mock_api):
                     "titre": "Film Affiche",
                     "annee": 1999,
                     "realisateur": "Ada",
+                    "genres": ["Science-fiction", "Action"],
                     "affiche_url": "https://image.tmdb.org/t/p/w342/x.jpg",
                     "mon_suivi": {"vu": False, "note": None},
                 },
@@ -25,6 +26,7 @@ def test_catalogue_renders_poster_grid_and_keeps_filters(client, mock_api):
                     "id": "bbbbbbbbbbbbbbbbbbbbbbbb",
                     "titre": "Sans Affiche",
                     "annee": 2001,
+                    "genres": ["Drame"],
                     "affiche_url": None,
                     "mon_suivi": {"vu": True, "note": 4},
                 },
@@ -42,6 +44,12 @@ def test_catalogue_renders_poster_grid_and_keeps_filters(client, mock_api):
     assert 'name="q"' in body and 'value="neo"' in body
     assert "page=1" in body and "q=neo" in body and "genre=Action" in body
     assert "vu=true" in body and "sort=titre_asc" in body
+    assert 'list="genres-catalogue"' in body
+    assert 'id="genres-catalogue"' in body
+    assert 'value="Science-fiction"' in body
+    assert 'value="Drame"' in body
+    assert "data-filters-autosubmit" in body
+    assert "filters-autosubmit.js" in body
 
 
 def test_statut_nav_link_hidden_for_user(client, mock_api):
@@ -59,10 +67,12 @@ def test_statut_nav_link_hidden_for_user(client, mock_api):
     assert response.status_code == 200
     body = response.get_data(as_text=True)
     assert "/statut" not in body
-    assert "Démos TP" in body
+    assert "Administration" not in body
+    assert "Exercices du TP" in body
 
 
 def test_statut_nav_link_visible_for_admin(client, mock_api):
+    """Statut lives in the admin subnav (admin pages), not the catalogue chrome."""
     login_session(client, role="admin")
     mock_api.enqueue(
         "GET",
@@ -73,11 +83,30 @@ def test_statut_nav_link_visible_for_admin(client, mock_api):
             "pagination": {"page": 1, "pages": 1, "total": 0, "limit": 20},
         },
     )
-    response = client.get("/films")
-    assert response.status_code == 200
-    body = response.get_data(as_text=True)
-    assert 'href="/statut"' in body or "href='/statut'" in body or "/statut" in body
-    assert "Démos TP" in body
+    catalogue = client.get("/films")
+    assert catalogue.status_code == 200
+    catalogue_body = catalogue.get_data(as_text=True)
+    assert "Administration" in catalogue_body
+    assert "/statut" not in catalogue_body
+    assert "Exercices du TP" in catalogue_body
+
+    mock_api.enqueue(
+        "GET",
+        "/api/v1/admin/statistiques",
+        status_code=200,
+        json_body={
+            "films": 1,
+            "comptes": {"actifs": 1, "inactifs": 0},
+            "par_genre": {},
+            "par_type_support": {},
+            "par_decennie": {},
+        },
+    )
+    admin = client.get("/admin")
+    assert admin.status_code == 200
+    admin_body = admin.get_data(as_text=True)
+    assert 'href="/statut"' in admin_body or "/statut" in admin_body
+    assert "admin-subnav" in admin_body
 
 
 def test_film_detail_shows_backdrop_and_trailer_link(client, mock_api):

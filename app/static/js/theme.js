@@ -18,7 +18,10 @@
     if (button) {
       const isDark = next === "dark";
       button.setAttribute("aria-pressed", String(isDark));
-      button.textContent = isDark ? "Thème clair" : "Thème sombre";
+      button.setAttribute(
+        "aria-label",
+        isDark ? "Passer au thème clair" : "Passer au thème sombre",
+      );
     }
   }
 
