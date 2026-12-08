@@ -1,4 +1,4 @@
-# Multi-stage image: base → test → runtime (non-root).
+# Multi-stage image: base → test → runtime (non-root) + vendored Swagger UI.
 FROM python:3.12-slim AS base
 
 WORKDIR /app
@@ -35,10 +35,17 @@ ARG GIT_SHA=dev
 ENV GIT_SHA=${GIT_SHA}
 
 RUN useradd --create-home --uid 10001 --shell /usr/sbin/nologin appuser \
-    && mkdir -p /var/lib/rt0705/flask-sessions \
+    && mkdir -p /var/lib/rt0705/flask-sessions /app/vendor/swagger-ui \
     && chown -R appuser:appuser /app /var/lib/rt0705
 
 COPY --chown=appuser:appuser app ./app
+# swagger-ui-dist@5.36.0 vendored under vendor/swagger-ui (see ORIGIN.txt).
+# Not fetched at build time: npm pack from Docker hit ETIMEDOUT on registry.npmjs.org.
+COPY --chown=appuser:appuser \
+    vendor/swagger-ui/swagger-ui-bundle.js \
+    vendor/swagger-ui/swagger-ui.css \
+    vendor/swagger-ui/LICENSE \
+    /app/vendor/swagger-ui/
 
 USER appuser
 

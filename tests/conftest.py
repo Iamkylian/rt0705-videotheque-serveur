@@ -32,6 +32,7 @@ class _QueuedResponse:
     path_contains: str
     status_code: int = 200
     json_body: Any = None
+    text_body: str | None = None
     exc: BaseException | None = None
 
 
@@ -49,6 +50,7 @@ class ApiRequestMock:
         *,
         status_code: int = 200,
         json_body: Any = None,
+        text_body: str | None = None,
         exc: BaseException | None = None,
     ) -> None:
         self.queue.append(
@@ -57,6 +59,7 @@ class ApiRequestMock:
                 path_contains=path_contains,
                 status_code=status_code,
                 json_body=json_body,
+                text_body=text_body,
                 exc=exc,
             )
         )
@@ -74,17 +77,22 @@ class ApiRequestMock:
                 raise item.exc
             response = MagicMock()
             response.status_code = item.status_code
-            if item.json_body is None and item.status_code == 204:
+            if item.text_body is not None:
+                response.content = item.text_body.encode("utf-8")
+                response.text = item.text_body
+                response.json.side_effect = ValueError("not json")
+            elif item.json_body is None and item.status_code == 204:
                 response.content = b""
+                response.text = ""
                 response.json.side_effect = ValueError("no body")
             else:
                 payload = item.json_body if item.json_body is not None else {}
                 raw = b"{}" if payload == {} else b'{"ok":true}'
                 response.content = raw
+                response.text = raw.decode("utf-8")
                 response.json.return_value = payload
             return response
         raise AssertionError(f"Unexpected API call: {method_u} {url} (queue={self.queue!r})")
-
 
 @pytest.fixture
 def app(tmp_path):

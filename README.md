@@ -45,3 +45,14 @@ curl -fsS --cacert certs/lab-ca.crt https://127.0.0.1/health
 
 JSON attendu : `version` = 7 premiers caractères du `GIT_SHA` de l’image, plus l’état API.
 Le pied de page HTML affiche la même version courte.
+
+## Documentation API (admin)
+
+Page Swagger UI en lecture seule : `/admin/api-docs` (rôle admin).
+
+- La spécification OpenAPI est récupérée côté serveur (`GET /api/v1/openapi.yaml`) puis
+  servie au navigateur via `/admin/api-docs/openapi.yaml` — le navigateur n’appelle pas l’API.
+- Assets Swagger UI vendorisés dans le dépôt (`vendor/swagger-ui/`, `swagger-ui-dist@5.36.0`)
+  puis copiés dans l’image vers `/app/vendor/swagger-ui` — aucun CDN (CSP), aucun `npm pack`
+  pendant le build (le labo a timeout vers `registry.npmjs.org` depuis Docker).
+- Aucun « Try it out » (`supportedSubmitMethods: []`).

@@ -1,0 +1,4 @@
+swagger-ui-dist@5.36.0 (Apache-2.0)
+Source: https://registry.npmjs.org/swagger-ui-dist/-/swagger-ui-dist-5.36.0.tgz
+Files kept: swagger-ui-bundle.js, swagger-ui.css, LICENSE
+Vendored in-repo because Docker build → registry.npmjs.org timed out (ETIMEDOUT) on the lab VM.

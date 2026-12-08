@@ -2,11 +2,15 @@ openapi: 3.1.0
 info:
   title: RT0705 Vidéothèque — API REST multi-utilisateur
   version: 2.0.0
-  description: Catalogue partagé, comptes admin/user, suivi personnel et sessions opaques. Conception, pas encore
-    implémenté.
+  description: |
+    Catalogue partagé, comptes admin/user, suivi personnel, sessions opaques,
+    enrichissement TMDB, journal d'audit (TTL 180 jours) et TOTP admin.
+    API **implémentée** : HTTPS (certificat signé par la CA du labo) ; mTLS optionnel
+    (certificat client `frontend.crt` exigé lorsque `TLS_MTLS=1`).
+    Accès réseau filtré à la VM frontend (`10.11.14.77`) via UFW et DOCKER-USER.
 servers:
-- url: http://10.11.14.76:5000
-  description: Exemple VM backend (accès filtré au frontend, HTTP limité au labo VPN)
+- url: https://10.11.14.76:5000
+  description: VM backend — HTTPS (+ mTLS si activé) ; joignable depuis le frontend uniquement
 security:
 - bearerAuth: []
 tags:
@@ -18,6 +22,7 @@ tags:
 - name: Administration
 - name: Espace personnel
 - name: TMDB
+- name: Documentation
 components:
   securitySchemes:
     bearerAuth:
@@ -682,6 +687,22 @@ components:
           type: string
           description: SHA Git de l'image déployée (ENV GIT_SHA), `dev` en local
           example: dev
+    ApiRoot:
+      type: object
+      required:
+      - name
+      - version
+      - status
+      properties:
+        name:
+          type: string
+          example: RT0705 Videotheque API
+        version:
+          type: string
+          example: v1
+        status:
+          type: string
+          example: api-core-ready
     Erreur:
       type: object
       required:
@@ -740,6 +761,51 @@ components:
           items:
             $ref: '#/components/schemas/Utilisateur'
 paths:
+  /api/v1:
+    get:
+      tags:
+      - Documentation
+      summary: Racine de l'API versionnée
+      x-required-role: anonymous
+      responses:
+        '200':
+          description: Métadonnées minimales de l'API
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiRoot'
+      security: []
+  /api/v1/openapi.yaml:
+    get:
+      tags:
+      - Documentation
+      summary: Spécification OpenAPI (YAML) pour Swagger UI côté frontend
+      x-required-role: admin
+      responses:
+        '200':
+          description: Document OpenAPI 3.1
+          content:
+            application/yaml:
+              schema:
+                type: string
+        '401':
+          description: Non authentifié
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+        '403':
+          description: Rôle insuffisant
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+        '503':
+          description: Fichier de spécification indisponible
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
   /api/v1/auth/login:
     post:
       summary: Se connecter avec email et mot de passe
@@ -1397,7 +1463,7 @@ paths:
     get:
       tags:
       - Administration
-      summary: Journal d'audit de sécurité (TTL 90 jours)
+      summary: Journal d'audit de sécurité (TTL 180 jours)
       x-required-role: admin
       parameters:
       - name: evenement

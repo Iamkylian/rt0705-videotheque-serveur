@@ -124,6 +124,38 @@ def request_json(
     return payload
 
 
+def get_text(path: str, *, auth: bool = True) -> str:
+    """GET a text/YAML body from the API. Only HTTP 200 is accepted."""
+    base_url = current_app.config["API_BASE_URL"]
+    timeout = current_app.config["API_TIMEOUT_SECONDS"]
+    url = f"{base_url}{path}"
+    headers = _headers(auth)
+    headers["Accept"] = "application/yaml, text/plain"
+
+    request_kwargs: dict[str, Any] = {
+        "method": "GET",
+        "url": url,
+        "headers": headers,
+        "timeout": timeout,
+        "verify": _tls_verify(),
+    }
+    client_cert = _tls_client_cert()
+    if client_cert is not None:
+        request_kwargs["cert"] = client_cert
+
+    try:
+        response = requests.request(**request_kwargs)
+    except requests.RequestException as exc:
+        raise ApiError(f"API unreachable: {exc}") from exc
+
+    if response.status_code != 200:
+        raise ApiError(
+            f"API error HTTP {response.status_code}",
+            status_code=response.status_code,
+        )
+    return response.text
+
+
 def get_json(path: str, *, auth: bool = False, params: dict[str, Any] | None = None) -> Any:
     return request_json("GET", path, auth=auth, params=params, expected=(200,))
 

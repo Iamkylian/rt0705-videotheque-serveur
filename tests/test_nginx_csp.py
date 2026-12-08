@@ -31,6 +31,31 @@ def test_nginx_config_has_tls_headers_and_limit_req():
     assert "location ^~ /connexion/totp" in conf
 
 
+def test_nginx_api_docs_location_repeats_headers_and_limits_csp():
+    conf = (ROOT / "deploy" / "nginx" / "default.conf").read_text(encoding="utf-8")
+    assert "location ^~ /admin/api-docs" in conf
+
+    start = conf.index("location ^~ /admin/api-docs")
+    end = conf.index("location / {", start)
+    location = conf[start:end]
+
+    assert 'Strict-Transport-Security "max-age=31536000"' in location
+    assert 'X-Content-Type-Options "nosniff"' in location
+    assert 'X-Frame-Options "DENY"' in location
+    assert 'Referrer-Policy "same-origin"' in location
+    assert "Content-Security-Policy" in location
+    assert "style-src 'self' 'unsafe-inline'" in location
+    assert "img-src 'self' data:" in location
+    assert "frame-ancestors 'none'" in location
+    assert "form-action 'self'" in location
+    assert "proxy_pass http://flask_web" in location
+    assert "proxy_params.inc" in location
+
+    assert conf.count("'unsafe-inline'") == 1
+    assert "'unsafe-inline'" in location
+    assert "'unsafe-eval'" not in conf
+
+
 def test_compose_publishes_nginx_not_flask():
     compose = (ROOT / "docker-compose.yml").read_text(encoding="utf-8")
     assert "rt0705-nginx" in compose

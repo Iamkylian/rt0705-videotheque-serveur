@@ -28,6 +28,8 @@ class Config:
     API_CLIENT_KEY = os.environ.get("API_CLIENT_KEY", "").strip()
     # Build-time git short SHA (Dockerfile ARG/ENV); truncated to 7 chars for display.
     GIT_SHA = os.environ.get("GIT_SHA", "dev")
+    # Vendored Swagger UI assets (not under /app/app — compose.dev bind-mount would hide them).
+    SWAGGER_UI_DIR = os.environ.get("SWAGGER_UI_DIR", "/app/vendor/swagger-ui")
 
     # Server-side browser sessions (cookie stores only a session id).
     SESSION_TYPE = "filesystem"

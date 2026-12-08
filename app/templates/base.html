@@ -6,6 +6,7 @@
     <title>{% block title %}Vidéothèque RT0705{% endblock %}</title>
     <script src="{{ url_for('static', filename='js/theme-boot.js') }}"></script>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+    {% block head %}{% endblock %}
   </head>
   <body>
     <header class="site-header">

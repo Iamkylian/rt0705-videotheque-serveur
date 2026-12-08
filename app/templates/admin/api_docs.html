@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Documentation API — Vidéothèque RT0705{% endblock %}
+
+{% block head %}
+  <link
+    rel="stylesheet"
+    href="{{ url_for('api_docs.asset', name='swagger-ui.css') }}"
+  />
+{% endblock %}
+
+{% block content %}
+  <section class="panel">
+    <div class="panel-lead">
+      <h1>Documentation API</h1>
+      <p class="muted">Spécification OpenAPI (lecture seule).</p>
+    </div>
+    <div
+      id="swagger-ui"
+      class="swagger-wrap"
+      data-spec-url="{{ url_for('api_docs.openapi_yaml') }}"
+    ></div>
+  </section>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('api_docs.asset', name='swagger-ui-bundle.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/swagger-init.js') }}"></script>
+{% endblock %}
