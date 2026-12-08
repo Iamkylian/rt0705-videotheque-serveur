@@ -33,6 +33,7 @@
             <a href="{{ url_for('admin.journal') }}">Journal</a>
             <a href="{{ url_for('admin_films.tmdb_recherche') }}">Nouveau film</a>
             <a href="{{ url_for('admin_users.liste') }}">Utilisateurs</a>
+            <a class="nav-secondary" href="{{ url_for('statut') }}">Statut</a>
           {% endif %}
           <span class="nav-user">{{ current_user.nom_affiche }} · {{ current_user.role }}</span>
           <form method="post" action="{{ url_for('auth.deconnexion') }}" class="nav-logout">
@@ -42,7 +43,6 @@
         {% else %}
           <a href="{{ url_for('auth.connexion') }}">Connexion</a>
         {% endif %}
-        <a class="nav-secondary" href="{{ url_for('statut') }}">Statut</a>
         <a class="nav-secondary" href="{{ url_for('demo.page_simple') }}">Démos TP</a>
       </nav>
     </header>

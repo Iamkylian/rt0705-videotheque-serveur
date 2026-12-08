@@ -81,6 +81,18 @@ def test_templates_have_no_inline_handlers_or_scripts():
         assert "onclick=" not in text, path.name
 
 
+def test_templates_have_no_inline_style_attributes():
+    """CSP default-src 'self' blocks style= attributes; keep templates clean."""
+    offenders: list[str] = []
+    for path in (ROOT / "app" / "templates").rglob("*.html"):
+        for line_no, line in enumerate(
+            path.read_text(encoding="utf-8").splitlines(), start=1
+        ):
+            if re.search(r"\bstyle\s*=", line):
+                offenders.append(f"{path.relative_to(ROOT)}:{line_no}: {line.strip()}")
+    assert offenders == []
+
+
 def test_session_lifetime_config():
     from app.config import Config
 

@@ -44,6 +44,42 @@ def test_catalogue_renders_poster_grid_and_keeps_filters(client, mock_api):
     assert "vu=true" in body and "sort=titre_asc" in body
 
 
+def test_statut_nav_link_hidden_for_user(client, mock_api):
+    login_session(client, role="user")
+    mock_api.enqueue(
+        "GET",
+        "/api/v1/films",
+        status_code=200,
+        json_body={
+            "items": [],
+            "pagination": {"page": 1, "pages": 1, "total": 0, "limit": 20},
+        },
+    )
+    response = client.get("/films")
+    assert response.status_code == 200
+    body = response.get_data(as_text=True)
+    assert "/statut" not in body
+    assert "Démos TP" in body
+
+
+def test_statut_nav_link_visible_for_admin(client, mock_api):
+    login_session(client, role="admin")
+    mock_api.enqueue(
+        "GET",
+        "/api/v1/films",
+        status_code=200,
+        json_body={
+            "items": [],
+            "pagination": {"page": 1, "pages": 1, "total": 0, "limit": 20},
+        },
+    )
+    response = client.get("/films")
+    assert response.status_code == 200
+    body = response.get_data(as_text=True)
+    assert 'href="/statut"' in body or "href='/statut'" in body or "/statut" in body
+    assert "Démos TP" in body
+
+
 def test_film_detail_shows_backdrop_and_trailer_link(client, mock_api):
     login_session(client, role="user")
     mock_api.enqueue(
@@ -70,7 +106,9 @@ def test_film_detail_shows_backdrop_and_trailer_link(client, mock_api):
     assert response.status_code == 200
     body = response.get_data(as_text=True)
     assert "film-backdrop" in body
-    assert "https://image.tmdb.org/t/p/w1280/back.jpg" in body
+    assert "film-backdrop-photo" in body
+    assert 'src="https://image.tmdb.org/t/p/w1280/back.jpg"' in body
+    assert "style=" not in body
     assert 'href="https://www.youtube.com/watch?v=dQw4w9WgXcQ"' in body
     assert 'rel="noopener noreferrer"' in body
     assert 'target="_blank"' in body

@@ -42,14 +42,15 @@ def _bar_rows(mapping: Any) -> list[dict[str, Any]]:
         items.append((str(key), count))
     items.sort(key=lambda pair: (-pair[1], pair[0]))
     peak = max((count for _, count in items), default=0) or 1
-    return [
-        {
-            "label": label,
-            "count": count,
-            "pct": round(100 * count / peak),
-        }
-        for label, count in items
-    ]
+    rows: list[dict[str, Any]] = []
+    for label, count in items:
+        pct = round(100 * count / peak)
+        step = int(round(pct / 5) * 5)
+        step = max(0, min(100, step))
+        if count > 0 and step == 0:
+            step = 5
+        rows.append({"label": label, "count": count, "pct": pct, "step": step})
+    return rows
 
 
 @admin_bp.get("/admin")

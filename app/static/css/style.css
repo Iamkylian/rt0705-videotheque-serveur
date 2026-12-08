@@ -783,14 +783,21 @@ button.btn-link {
 }
 
 .film-backdrop {
+  position: relative;
   margin: 0.5rem 0 1.25rem;
   border-radius: var(--radius);
   overflow: hidden;
   border: 1px solid var(--line);
-  background:
-    linear-gradient(180deg, transparent 10%, var(--panel) 78%),
-    var(--film-backdrop, none) center / cover no-repeat,
-    var(--panel-soft);
+  background: var(--panel-soft);
+}
+
+.film-backdrop-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
 }
 
 .film-backdrop-empty {
@@ -798,6 +805,8 @@ button.btn-link {
 }
 
 .film-backdrop-inner {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-wrap: wrap;
   gap: 1rem 1.25rem;
@@ -905,6 +914,29 @@ button.btn-link {
   background: var(--accent);
   border-radius: inherit;
 }
+
+/* Discrete widths for CSP (no inline style= attributes). */
+.w-0 { width: 0%; }
+.w-5 { width: 5%; }
+.w-10 { width: 10%; }
+.w-15 { width: 15%; }
+.w-20 { width: 20%; }
+.w-25 { width: 25%; }
+.w-30 { width: 30%; }
+.w-35 { width: 35%; }
+.w-40 { width: 40%; }
+.w-45 { width: 45%; }
+.w-50 { width: 50%; }
+.w-55 { width: 55%; }
+.w-60 { width: 60%; }
+.w-65 { width: 65%; }
+.w-70 { width: 70%; }
+.w-75 { width: 75%; }
+.w-80 { width: 80%; }
+.w-85 { width: 85%; }
+.w-90 { width: 90%; }
+.w-95 { width: 95%; }
+.w-100 { width: 100%; }
 
 .bar-count {
   font-variant-numeric: tabular-nums;

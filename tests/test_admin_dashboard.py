@@ -2,7 +2,25 @@
 
 from __future__ import annotations
 
+from app.routes.admin import _bar_rows
 from tests.helpers import login_session
+
+
+def test_bar_rows_steps_round_to_five_and_keep_nonzero_visible():
+    rows = _bar_rows({"A": 100, "B": 1, "C": 0})
+    by_label = {row["label"]: row for row in rows}
+    assert by_label["A"]["pct"] == 100
+    assert by_label["A"]["step"] == 100
+    assert by_label["B"]["count"] == 1
+    assert by_label["B"]["step"] == 5
+    assert by_label["C"]["count"] == 0
+    assert by_label["C"]["step"] == 0
+
+
+def test_bar_rows_peak_is_one_hundred():
+    rows = _bar_rows({"x": 7, "y": 3})
+    assert max(row["step"] for row in rows) == 100
+    assert max(row["pct"] for row in rows) == 100
 
 
 def test_admin_dashboard_shows_stats_and_bars(client, mock_api):
@@ -25,7 +43,8 @@ def test_admin_dashboard_shows_stats_and_bars(client, mock_api):
     assert "12" in body
     assert "Drama" in body
     assert "Exporter le catalogue" in body
-    assert 'style="width: 100%;"' in body or "width: 100%" in body
+    assert "bar-fill w-100" in body
+    assert "style=" not in body
 
 
 def test_admin_export_films_json(client, mock_api):

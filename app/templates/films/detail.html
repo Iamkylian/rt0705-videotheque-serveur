@@ -8,10 +8,15 @@
       <a class="btn-link" href="{{ url_for('films.liste') }}">← Catalogue</a>
     </p>
 
-    <div
-      class="film-backdrop{% if not film.backdrop_url %} film-backdrop-empty{% endif %}"
-      {% if film.backdrop_url %}style="--film-backdrop: url('{{ film.backdrop_url }}')"{% endif %}
-    >
+    <div class="film-backdrop{% if not film.backdrop_url %} film-backdrop-empty{% endif %}">
+      {% if film.backdrop_url %}
+        <img
+          class="film-backdrop-photo"
+          src="{{ film.backdrop_url }}"
+          alt=""
+          aria-hidden="true"
+        />
+      {% endif %}
       <div class="film-backdrop-inner">
         {% if film.affiche_url %}
           <img
