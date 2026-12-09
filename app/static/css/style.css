@@ -812,6 +812,11 @@ button.danger:hover {
   color: #1b1b1b;
 }
 
+/* Read-only docs: hide Authorize (no Try it out / submit methods). */
+.swagger-wrap .auth-wrapper {
+  display: none;
+}
+
 .tabs {
   display: flex;
   flex-wrap: wrap;

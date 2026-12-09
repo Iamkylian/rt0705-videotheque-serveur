@@ -64,6 +64,7 @@ Aucun traceback, URL interne ou pool HTTP affiché au navigateur.
   `/app/vendor/swagger-ui` (`SWAGGER_UI_DIR`) — hors bind-mount `./app` du mode dev.
 - Init : `supportedSubmitMethods: []`, `tryItOutEnabled: false`, `validatorUrl: null`.
 - Conteneur `.swagger-wrap` : fond clair (lisibilité Swagger sous thème sombre du site).
+- `.swagger-wrap .auth-wrapper { display: none; }` : masque Authorize (lecture seule, CSP sans style inline).
 
 ## TMDB et pages légales
 

@@ -68,7 +68,7 @@ def test_statut_nav_link_hidden_for_user(client, mock_api):
     body = response.get_data(as_text=True)
     assert "/statut" not in body
     assert "Administration" not in body
-    assert "Exercices du TP" in body
+    assert "Exercices du TP" not in body
 
 
 def test_statut_nav_link_visible_for_admin(client, mock_api):
@@ -88,7 +88,7 @@ def test_statut_nav_link_visible_for_admin(client, mock_api):
     catalogue_body = catalogue.get_data(as_text=True)
     assert "Administration" in catalogue_body
     assert "/statut" not in catalogue_body
-    assert "Exercices du TP" in catalogue_body
+    assert "Exercices du TP" not in catalogue_body
 
     mock_api.enqueue(
         "GET",

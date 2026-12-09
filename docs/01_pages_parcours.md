@@ -52,8 +52,9 @@ Légende accès : **A** = anonyme, **U** = authentifié (`login_required`), **Ad
 ## Navigation visible (`base.html`)
 
 - Authentifié : Films, Mon espace, Déconnexion ; admin en plus : Admin, Journal, Nouveau film, Utilisateurs.
-- Liens secondaires : Statut (`/statut`, **route admin**), Démos TP (`/demo/page-simple`).
+- Liens secondaires : Statut (`/statut`, **route admin**).
 - Pied de page : Mentions légales, Confidentialité, attribution TMDB, `version` (7 car. de `GIT_SHA`).
+- Démos sujet : URLs directes `/demo/page-simple`, `/demo/formulaire`, `/demo/films-json` (pas d’index `/demo/`, pas de lien nav/footer).
 
 Les menus ne constituent **pas** une autorisation : chaque route sensible est décorée
 `login_required` / `admin_required`, et l’API recontrôle le Bearer.
@@ -86,7 +87,7 @@ Les menus ne constituent **pas** une autorisation : chaque route sensible est d�
 
 ## Démos pédagogiques (sujet)
 
-Accessibles sans authentification sous le préfixe `/demo` :
+Accessibles sans authentification sous le préfixe `/demo` (pas de page d’index) :
 
 1. `/demo/page-simple` — page HTML Jinja2 minimale.
 2. `/demo/formulaire` — formulaire titre/année validé en Python (sans API).

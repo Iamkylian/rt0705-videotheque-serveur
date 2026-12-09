@@ -41,7 +41,7 @@ def test_connexion_page_exposes_theme_and_footer(client):
     assert "header-tools" in body
     assert "skip-link" in body
     assert "Aller au contenu" in body
-    assert "Exercices du TP" in body
+    assert "Exercices du TP" not in body
     assert "Mentions légales" in body
     assert "Confidentialité" in body
     assert "not endorsed or certified by TMDB" in body

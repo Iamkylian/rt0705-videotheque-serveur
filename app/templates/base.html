@@ -71,10 +71,6 @@
               href="{{ url_for('auth.connexion') }}"
               {% if ep.startswith('auth.') %}aria-current="page"{% endif %}
             >Connexion</a>
-            <a
-              href="{{ url_for('demo.index') }}"
-              {% if ep.startswith('demo.') %}aria-current="page"{% endif %}
-            >Exercices du TP</a>
           {% endif %}
         </nav>
       </div>
@@ -107,8 +103,6 @@
         <div class="footer-meta">
           <p class="muted">RT0705 — version {{ app_version }}</p>
           <p class="footer-links">
-            <a href="{{ url_for('demo.index') }}">Exercices du TP</a>
-            <span aria-hidden="true">·</span>
             <a href="{{ url_for('legal.mentions_legales') }}">Mentions légales</a>
             <span aria-hidden="true">·</span>
             <a href="{{ url_for('legal.confidentialite') }}">Confidentialité</a>

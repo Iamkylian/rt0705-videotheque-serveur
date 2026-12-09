@@ -68,6 +68,15 @@ Page Swagger UI lecture seule : `/admin/api-docs`.
   n’appelle pas l’API.
 - Assets `swagger-ui-dist@5.36.0` vendorisés (`vendor/swagger-ui/`), aucun CDN.
 - Aucun « Try it out » (`supportedSubmitMethods: []`).
+- Bouton Authorize masqué en CSS (page en lecture seule).
+
+## Exercices du sujet
+
+Trois pages pédagogiques, accessibles sans authentification (pas d’index `/demo/`) :
+
+- `/demo/page-simple` — page HTML minimale rendue par un template Jinja2.
+- `/demo/formulaire` — formulaire titre/année validé en Python, puis rendu du résultat.
+- `/demo/films-json` — liste de films lue depuis un fichier JSON local et affichée en Jinja.
 
 ## Pare-feu
 
