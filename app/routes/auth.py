@@ -110,7 +110,7 @@ def totp():
                 try:
                     payload = post_json(
                         "/api/v1/auth/totp",
-                        {"mfa_jeton": mfa_jeton, "code": code},
+                        {"mfa_jeton": mfa_token, "code": code},
                         auth=False,
                         expected=(200,),
                     )
