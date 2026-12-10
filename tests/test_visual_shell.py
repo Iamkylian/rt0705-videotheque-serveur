@@ -31,7 +31,7 @@ def test_local_woff2_fonts_are_present():
     assert '[data-theme="dark"]' in css or ":root" in css
 
 
-def test_connexion_page_exposes_theme_and_footer(client):
+def test_login_page_exposes_theme_and_footer(client):
     response = client.get("/connexion")
     assert response.status_code == 200
     body = response.get_data(as_text=True)

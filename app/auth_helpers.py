@@ -34,12 +34,12 @@ def login_user(access_token: str, utilisateur: dict[str, Any]) -> None:
     session.modified = True
 
 
-def begin_mfa_challenge(mfa_jeton: str) -> None:
+def begin_mfa_challenge(mfa_token: str) -> None:
     """Store short-lived MFA token without granting an access session."""
     csrf = session.get("csrf_token")
     session.clear()
     session.permanent = True
-    session["mfa_jeton"] = mfa_jeton
+    session["mfa_jeton"] = mfa_token
     if isinstance(csrf, str) and csrf:
         session["csrf_token"] = csrf
     session.modified = True
@@ -50,7 +50,7 @@ def clear_mfa_challenge() -> None:
     session.modified = True
 
 
-def get_mfa_jeton() -> str | None:
+def get_mfa_token() -> str | None:
     token = session.get("mfa_jeton")
     return token if isinstance(token, str) and token else None
 

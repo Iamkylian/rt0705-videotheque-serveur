@@ -31,7 +31,7 @@ def test_tmdb_search_page_lists_results_for_admin(client, mock_api):
     assert "/admin/films/nouveau?tmdb_id=27205" in body
 
 
-def test_nouveau_prefills_from_tmdb_detail(client, mock_api):
+def test_create_form_prefills_from_tmdb_detail(client, mock_api):
     login_session(client, role="admin")
     mock_api.enqueue(
         "GET",

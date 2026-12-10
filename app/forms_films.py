@@ -61,7 +61,7 @@ def film_fields_from_form(form) -> tuple[dict[str, Any], list[str]]:
     if affiche_url and not affiche_url.startswith("https://"):
         erreurs.append("L'URL d'affiche doit commencer par https://")
     if backdrop_url and not backdrop_url.startswith("https://"):
-        erreurs.append("L'URL de backdrop doit commencer par https://")
+        erreurs.append("L'URL d'image de fond doit commencer par https://")
 
     tmdb_id: int | None = None
     if tmdb_raw:
@@ -102,10 +102,10 @@ def support_from_form(form, prefix: str = "") -> tuple[dict[str, Any] | None, li
     if not fmt:
         erreurs.append("Format de support obligatoire.")
     elif support_type in FORMATS_BY_TYPE and fmt not in FORMATS_BY_TYPE[support_type]:
-        attendus = ", ".join(FORMATS_BY_TYPE[support_type])
+        expected_formats = ", ".join(FORMATS_BY_TYPE[support_type])
         erreurs.append(
             f"Format « {fmt} » incompatible avec le type « {support_type} » "
-            f"(attendu : {attendus})."
+            f"(attendu : {expected_formats})."
         )
     if not emplacement:
         erreurs.append("Emplacement de support obligatoire.")

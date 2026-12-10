@@ -7,7 +7,7 @@ from flask import Blueprint, flash, redirect, render_template, request, url_for
 from app.auth_helpers import (
     begin_mfa_challenge,
     clear_mfa_challenge,
-    get_mfa_jeton,
+    get_mfa_token,
     is_authenticated,
     login_required,
     login_user,
@@ -22,10 +22,10 @@ auth_bp = Blueprint("auth", __name__)
 def _apply_login_payload(payload: dict) -> str | None:
     """Return None on success, or an error message for the user."""
     if payload.get("mfa_requis") is True:
-        jeton = payload.get("mfa_jeton")
-        if not isinstance(jeton, str) or not jeton:
+        mfa_token = payload.get("mfa_jeton")
+        if not isinstance(mfa_token, str) or not mfa_token:
             return "Réponse API inattendue."
-        begin_mfa_challenge(jeton)
+        begin_mfa_challenge(mfa_token)
         return None
 
     token = payload.get("access_token")
@@ -40,7 +40,7 @@ def _apply_login_payload(payload: dict) -> str | None:
 def connexion():
     if is_authenticated():
         return redirect(url_for("films.liste"))
-    if get_mfa_jeton():
+    if get_mfa_token():
         return redirect(url_for("auth.totp"))
 
     erreurs: list[str] = []
@@ -53,7 +53,7 @@ def connexion():
             email = (request.form.get("email") or "").strip()
             password = request.form.get("mot_de_passe") or ""
             if not email or not password:
-                erreurs.append("Email et mot de passe sont obligatoires.")
+                erreurs.append("L'adresse e-mail et le mot de passe sont obligatoires.")
             else:
                 try:
                     payload = post_json(
@@ -68,7 +68,7 @@ def connexion():
                         err = _apply_login_payload(payload)
                         if err:
                             erreurs.append(err)
-                        elif get_mfa_jeton():
+                        elif get_mfa_token():
                             return redirect(url_for("auth.totp"), code=303)
                         else:
                             return redirect(url_for("films.liste"), code=303)
@@ -93,8 +93,8 @@ def totp():
     if is_authenticated():
         return redirect(url_for("films.liste"))
 
-    mfa_jeton = get_mfa_jeton()
-    if not mfa_jeton:
+    mfa_token = get_mfa_token()
+    if not mfa_token:
         return redirect(url_for("auth.connexion"))
 
     erreurs: list[str] = []

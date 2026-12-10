@@ -23,7 +23,7 @@ from app.services.api_client import ApiError, delete_json, get_json, post_json
 
 espace_bp = Blueprint("espace", __name__)
 
-ONGLETS = ("vus", "notes", "stats", "compte")
+VALID_TABS = ("vus", "notes", "stats", "compte")
 
 
 def _csrf_or_400():
@@ -36,15 +36,15 @@ def _csrf_or_400():
     return None
 
 
-def _onglet_courant() -> str:
+def _current_tab() -> str:
     value = (request.args.get("onglet") or "vus").strip()
-    return value if value in ONGLETS else "vus"
+    return value if value in VALID_TABS else "vus"
 
 
 @espace_bp.get("/espace")
 @login_required
 def index():
-    onglet = _onglet_courant()
+    onglet = _current_tab()
     erreurs: list[str] = []
     suivis: list = []
     stats = None

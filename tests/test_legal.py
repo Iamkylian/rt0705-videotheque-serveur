@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 
-def test_mentions_legales_content(client):
+def test_legal_notice_page_content(client):
     response = client.get("/mentions-legales")
     assert response.status_code == 200
     body = response.get_data(as_text=True)
@@ -13,7 +13,7 @@ def test_mentions_legales_content(client):
     assert "/confidentialite" in body
 
 
-def test_confidentialite_rgpd_sections(client):
+def test_privacy_page_rgpd_sections(client):
     response = client.get("/confidentialite")
     assert response.status_code == 200
     body = response.get_data(as_text=True)

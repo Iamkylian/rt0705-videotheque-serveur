@@ -22,7 +22,7 @@ def test_user_api_docs_forbidden(client):
     assert response.status_code == 403
 
 
-def test_anonymous_api_docs_redirects_to_connexion(client):
+def test_anonymous_api_docs_redirects_to_login(client):
     response = client.get("/admin/api-docs")
     assert response.status_code in (302, 303)
     assert "/connexion" in (response.headers.get("Location") or "")

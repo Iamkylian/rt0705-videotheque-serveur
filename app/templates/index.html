@@ -10,7 +10,7 @@
     <dl class="status-list">
       <div>
         <dt>État API</dt>
-        <dd class="status status-{{ api_status }}">{{ api_status }}</dd>
+        <dd class="status status-{{ api_status }}">{% if api_status == 'up' %}en ligne{% elif api_status == 'down' %}hors ligne{% elif api_status == 'degraded' %}dégradé{% else %}inconnu{% endif %}</dd>
       </div>
       <div>
         <dt>Réponse <code>/health</code></dt>

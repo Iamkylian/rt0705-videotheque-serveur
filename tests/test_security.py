@@ -12,7 +12,7 @@ def test_post_without_csrf_returns_400(client):
     assert b"CSRF" in response.data
 
 
-def test_anonymous_films_redirects_to_connexion(client):
+def test_anonymous_films_redirects_to_login(client):
     response = client.get("/films", follow_redirects=False)
     assert response.status_code == 302
     assert "/connexion" in (response.headers.get("Location") or "")
